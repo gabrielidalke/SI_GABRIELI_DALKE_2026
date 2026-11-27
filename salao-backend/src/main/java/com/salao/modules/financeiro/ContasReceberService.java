@@ -106,6 +106,8 @@ public class ContasReceberService {
         var conta = buscarEntidade(id);
         if (!"CANCELADA".equals(conta.getSituacao()))
             throw new RuntimeException("Só é possível excluir contas com situação CANCELADA");
+        if (conta.veioDeNota())
+            throw new RuntimeException("Contas geradas por uma nota não podem ser excluídas (ficam canceladas, como histórico da nota).");
         repository.deleteById(id);
     }
 

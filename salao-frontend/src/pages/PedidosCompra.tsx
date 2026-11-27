@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { pedidoCompraService, type PedidoCompra, type SituacaoPedido } from '../services/pedidoCompraService';
 import { mensagemDeErro } from '../services/notaEntradaService';
 import { th, td, card, btnEdit, btnNew, pageTitle, pageSubtitle } from '../styles/theme';
+import { num2 } from '../utils/itensCompra';
 
 const situacaoCfg: Record<SituacaoPedido, { label: string; bg: string; color: string }> = {
   ABERTA:    { label: 'Aberta',    bg: '#D1ECF1', color: '#0C5460' },
@@ -18,7 +19,7 @@ const aBtn = (bg: string, color: string): CSSProperties => ({
 });
 
 const dataBR = (iso: string) => iso.split('-').reverse().join('/');
-const brl = (v: number) => `R$ ${Number(v).toFixed(2)}`;
+const brl = (v: number) => `R$ ${num2(Number(v))}`;
 const rota = (p: PedidoCompra) => `/pedidos-compra/${p.modelo}/${p.serie}/${p.numero}/${p.fornecedor.id}`;
 
 export default function PedidosCompra() {

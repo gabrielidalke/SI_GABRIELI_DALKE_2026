@@ -35,9 +35,10 @@ public class MovimentacaoEstoqueService {
         int novoSaldo = saldoAnterior + entrada;
         BigDecimal custoMedioAnterior = custoMedioDe(produto);
 
-        BigDecimal custoMedioNovo = novoSaldo <= 0
+        // sem saldo antes da entrada (igual ao projeto de referência): o custo médio passa a ser o custo da própria entrada
+        BigDecimal custoMedioNovo = saldoAnterior <= 0
                 ? custoUnitario
-                : custoMedioAnterior.multiply(BigDecimal.valueOf(Math.max(saldoAnterior, 0)))
+                : custoMedioAnterior.multiply(BigDecimal.valueOf(saldoAnterior))
                         .add(custoUnitario.multiply(BigDecimal.valueOf(entrada)))
                         .divide(BigDecimal.valueOf(novoSaldo), 4, RoundingMode.HALF_UP);
 
@@ -121,6 +122,39 @@ public class MovimentacaoEstoqueService {
                 .origemTipo(origemTipo)
                 .origemId(origemId)
                 .documento(origemId != null ? "Venda #" + origemId : null)
+                .build());
+    }
+
+    // Saída da Nota de Saída: confere o saldo antes (mensagem com o disponível e o pedido)
+    @Transactional
+    public void registrarSaidaDeNota(Produto produto, int quantidade, String documento) {
+        int saldoAnterior = produto.getQuantidade() != null ? produto.getQuantidade() : 0;
+        if (quantidade > saldoAnterior)
+            throw new RuntimeException("Saldo insuficiente do produto " + produto.getNome() + ": disponível "
+                    + saldoAnterior + ", solicitado " + quantidade + ".");
+        BigDecimal custoMedio = custoMedioDe(produto);
+        produto.setQuantidade(saldoAnterior - quantidade);
+        produtoRepository.save(produto);
+        repository.save(MovimentacaoEstoque.builder()
+                .produto(produto).tipo("SAIDA").quantidade(BigDecimal.valueOf(quantidade))
+                .saldoAnterior(saldoAnterior).saldoResultante(saldoAnterior - quantidade)
+                .custoUnitario(custoMedio).custoMedioAnterior(custoMedio).custoMedioPosterior(custoMedio)
+                .origemTipo("NOTA_SAIDA").documento(documento)
+                .build());
+    }
+
+    // Cancelamento da Nota de Saída: a quantidade volta ao estoque pelo custo médio atual (o custo médio não muda)
+    @Transactional
+    public void estornarSaidaDeNota(Produto produto, int quantidade, String documento) {
+        int saldoAnterior = produto.getQuantidade() != null ? produto.getQuantidade() : 0;
+        BigDecimal custoMedio = custoMedioDe(produto);
+        produto.setQuantidade(saldoAnterior + quantidade);
+        produtoRepository.save(produto);
+        repository.save(MovimentacaoEstoque.builder()
+                .produto(produto).tipo("ENTRADA").quantidade(BigDecimal.valueOf(quantidade))
+                .saldoAnterior(saldoAnterior).saldoResultante(saldoAnterior + quantidade)
+                .custoUnitario(custoMedio).custoMedioAnterior(custoMedio).custoMedioPosterior(custoMedio)
+                .origemTipo("CANCELAMENTO_SAIDA").documento(documento)
                 .build());
     }
 

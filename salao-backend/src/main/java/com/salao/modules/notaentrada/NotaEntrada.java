@@ -35,7 +35,7 @@ public class NotaEntrada {
     @Column(name = "data_chegada")
     private LocalDate dataChegada;
 
-    // CIF ou FOB
+    // CIF, FOB ou OUT (outros)
     @Column(name = "tipo_frete", length = 3)
     private String tipoFrete;
 

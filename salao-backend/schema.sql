@@ -369,7 +369,7 @@ CREATE TABLE notas_entrada (
     fornecedor_id         BIGINT        NOT NULL REFERENCES fornecedores(id),
     data_emissao          DATE          NOT NULL,
     data_chegada          DATE,
-    tipo_frete            VARCHAR(3)    CHECK (tipo_frete IN ('CIF', 'FOB')),
+    tipo_frete            VARCHAR(3)    CHECK (tipo_frete IN ('CIF', 'FOB', 'OUT')),  -- OUT = outros
     valor_produtos        DECIMAL(12,2) NOT NULL DEFAULT 0,
     valor_frete           DECIMAL(12,2) NOT NULL DEFAULT 0 CHECK (valor_frete >= 0),
     valor_seguro          DECIMAL(12,2) NOT NULL DEFAULT 0 CHECK (valor_seguro >= 0),
@@ -482,6 +482,89 @@ CREATE TABLE notas_fiscais_servico (
 -- Financeiro — contas
 -- ============================================================
 
+-- ============================================================
+-- Nota de Saída (produtos) e Nota de Serviço: documentos com chave Modelo + Série + Número + Cliente
+-- (texto, como no projeto de referência; a série tem no máximo 3 dígitos).
+-- PENDENTE -> CONFERIDA (gera contas a receber; a de saída baixa o estoque) -> CANCELADA (com motivo)
+-- ============================================================
+CREATE TABLE notas_saida (
+    modelo                VARCHAR(3)    NOT NULL CHECK (modelo ~ '^[0-9]{1,3}$'),
+    serie                 VARCHAR(3)    NOT NULL CHECK (serie ~ '^[0-9]{1,3}$'),
+    numero                VARCHAR(9)    NOT NULL CHECK (numero ~ '^[0-9]{1,9}$'),
+    cliente_id            BIGINT        NOT NULL REFERENCES clientes(id),
+    data_emissao          DATE          NOT NULL,
+    data_saida            DATE,
+    tipo_frete            VARCHAR(3)    CHECK (tipo_frete IN ('CIF', 'FOB', 'OUT')),  -- OUT = outros
+    valor_itens           DECIMAL(12,2) NOT NULL DEFAULT 0,
+    valor_frete           DECIMAL(12,2) NOT NULL DEFAULT 0,
+    valor_seguro          DECIMAL(12,2) NOT NULL DEFAULT 0,
+    outras_despesas       DECIMAL(12,2) NOT NULL DEFAULT 0,
+    valor_desconto        DECIMAL(12,2) NOT NULL DEFAULT 0,
+    valor_total           DECIMAL(12,2) NOT NULL DEFAULT 0,
+    condicao_pagamento_id BIGINT        REFERENCES condicoes_pagamento(id),
+    transportadora_id     BIGINT        REFERENCES transportadoras(id),
+    observacoes           VARCHAR(500),
+    situacao              VARCHAR(20)   NOT NULL DEFAULT 'PENDENTE' CHECK (situacao IN ('PENDENTE', 'CONFERIDA', 'CANCELADA')),
+    motivo_cancelamento   VARCHAR(300),
+    cancelado_em          TIMESTAMP,
+    criado_em             TIMESTAMP     NOT NULL DEFAULT NOW(),
+    atualizado_em         TIMESTAMP,
+    PRIMARY KEY (modelo, serie, numero, cliente_id)
+);
+
+CREATE TABLE notas_saida_itens (
+    modelo              VARCHAR(3)    NOT NULL,
+    serie               VARCHAR(3)    NOT NULL,
+    numero              VARCHAR(9)    NOT NULL,
+    cliente_id          BIGINT        NOT NULL,
+    produto_id          BIGINT        NOT NULL REFERENCES produtos(id),
+    descricao           VARCHAR(150)  NOT NULL,          -- nome do produto na emissão
+    quantidade          INTEGER       NOT NULL CHECK (quantidade > 0),
+    valor_unitario      DECIMAL(12,2) NOT NULL CHECK (valor_unitario >= 0),
+    desconto_percentual DECIMAL(5,2)  NOT NULL DEFAULT 0,
+    desconto_unitario   DECIMAL(12,2) NOT NULL DEFAULT 0, -- o desconto sai do valor unitário
+    desconto_valor      DECIMAL(12,2) NOT NULL DEFAULT 0, -- desconto unitário x quantidade
+    valor_total         DECIMAL(12,2) NOT NULL,
+    PRIMARY KEY (modelo, serie, numero, cliente_id, produto_id),
+    FOREIGN KEY (modelo, serie, numero, cliente_id) REFERENCES notas_saida (modelo, serie, numero, cliente_id) ON DELETE CASCADE
+);
+
+CREATE TABLE notas_servico (
+    modelo                VARCHAR(3)    NOT NULL CHECK (modelo ~ '^[0-9]{1,3}$'),
+    serie                 VARCHAR(3)    NOT NULL CHECK (serie ~ '^[0-9]{1,3}$'),
+    numero                VARCHAR(9)    NOT NULL CHECK (numero ~ '^[0-9]{1,9}$'),
+    cliente_id            BIGINT        NOT NULL REFERENCES clientes(id),
+    data_emissao          DATE          NOT NULL,
+    valor_itens           DECIMAL(12,2) NOT NULL DEFAULT 0,
+    valor_desconto        DECIMAL(12,2) NOT NULL DEFAULT 0,
+    valor_total           DECIMAL(12,2) NOT NULL DEFAULT 0,
+    condicao_pagamento_id BIGINT        REFERENCES condicoes_pagamento(id),
+    observacoes           VARCHAR(500),
+    situacao              VARCHAR(20)   NOT NULL DEFAULT 'PENDENTE' CHECK (situacao IN ('PENDENTE', 'CONFERIDA', 'CANCELADA')),
+    motivo_cancelamento   VARCHAR(300),
+    cancelado_em          TIMESTAMP,
+    criado_em             TIMESTAMP     NOT NULL DEFAULT NOW(),
+    atualizado_em         TIMESTAMP,
+    PRIMARY KEY (modelo, serie, numero, cliente_id)
+);
+
+CREATE TABLE notas_servico_itens (
+    modelo              VARCHAR(3)    NOT NULL,
+    serie               VARCHAR(3)    NOT NULL,
+    numero              VARCHAR(9)    NOT NULL,
+    cliente_id          BIGINT        NOT NULL,
+    servico_id          BIGINT        NOT NULL REFERENCES servicos(id),
+    descricao           VARCHAR(150)  NOT NULL,          -- nome do serviço na emissão
+    quantidade          INTEGER       NOT NULL CHECK (quantidade > 0),
+    valor_unitario      DECIMAL(12,2) NOT NULL CHECK (valor_unitario >= 0),
+    desconto_percentual DECIMAL(5,2)  NOT NULL DEFAULT 0,
+    desconto_unitario   DECIMAL(12,2) NOT NULL DEFAULT 0,
+    desconto_valor      DECIMAL(12,2) NOT NULL DEFAULT 0,
+    valor_total         DECIMAL(12,2) NOT NULL,
+    PRIMARY KEY (modelo, serie, numero, cliente_id, servico_id),
+    FOREIGN KEY (modelo, serie, numero, cliente_id) REFERENCES notas_servico (modelo, serie, numero, cliente_id) ON DELETE CASCADE
+);
+
 CREATE TABLE contas_pagar (
     id                     BIGSERIAL     PRIMARY KEY,
     descricao              VARCHAR(200),
@@ -509,6 +592,17 @@ CREATE TABLE contas_pagar (
     nota_serie             INTEGER,
     nota_modelo            INTEGER,
     nota_fornecedor_id     BIGINT,
+    -- Conta a Pagar Avulsa: documento do fornecedor sem nota (Modelo + Série + Número + Fornecedor), uma conta por parcela
+    avulsa_modelo          VARCHAR(3),
+    avulsa_serie           VARCHAR(3),
+    avulsa_numero          VARCHAR(9),
+    data_emissao           DATE,
+    numero_parcela         INTEGER,
+    total_parcelas         INTEGER,
+    observacoes            VARCHAR(500),
+    CONSTRAINT ck_contas_pagar_avulsa CHECK (
+        (avulsa_numero IS NULL AND avulsa_serie IS NULL AND avulsa_modelo IS NULL)
+        OR (avulsa_numero IS NOT NULL AND avulsa_serie IS NOT NULL AND avulsa_modelo IS NOT NULL AND fornecedor_id IS NOT NULL)),
     CONSTRAINT ck_contas_pagar_nota CHECK (
         (nota_numero IS NULL AND nota_serie IS NULL AND nota_modelo IS NULL AND nota_fornecedor_id IS NULL)
         OR (nota_numero IS NOT NULL AND nota_serie IS NOT NULL AND nota_modelo IS NOT NULL AND nota_fornecedor_id IS NOT NULL)),
@@ -516,6 +610,7 @@ CREATE TABLE contas_pagar (
         REFERENCES notas_entrada (numero, serie, modelo, fornecedor_id)
 );
 CREATE INDEX idx_contas_pagar_nota ON contas_pagar (nota_fornecedor_id, nota_modelo, nota_serie, nota_numero);
+CREATE INDEX idx_contas_pagar_avulsa ON contas_pagar (fornecedor_id, avulsa_modelo, avulsa_serie, avulsa_numero);
 
 CREATE TABLE contas_receber (
     id                   BIGSERIAL     PRIMARY KEY,
@@ -538,8 +633,20 @@ CREATE TABLE contas_receber (
     atualizado_em        TIMESTAMP,
     cliente_id           BIGINT REFERENCES clientes(id),
     parcela_id           BIGINT REFERENCES parcelas(id),
+    -- PRODUTO (Nota de Saída) ou SERVICO (Nota de Serviço)
+    tipo_nota            VARCHAR(10)   CHECK (tipo_nota IN ('PRODUTO', 'SERVICO')),
+    -- nota que gerou a conta (chave Modelo + Série + Número + Cliente; nulos nas lançadas à mão)
+    nota_modelo          VARCHAR(3),
+    nota_serie           VARCHAR(3),
+    nota_numero          VARCHAR(9),
+    nota_cliente_id      BIGINT,
+    data_emissao         DATE,
+    numero_parcela       INTEGER,
+    total_parcelas       INTEGER,
+    forma_pagamento_id   BIGINT REFERENCES formas_pagamento(id),
     nota_fiscal_saida_id BIGINT REFERENCES notas_fiscais_saida(id)
 );
+CREATE INDEX idx_contas_receber_nota ON contas_receber (tipo_nota, nota_cliente_id, nota_modelo, nota_serie, nota_numero);
 
 -- ============================================================
 -- Estoque

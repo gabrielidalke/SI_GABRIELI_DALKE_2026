@@ -6,6 +6,9 @@ import BaixaContaModal from '../components/BaixaContaModal';
 import { th, td, inputStyle, labelStyle, card, modalOverlay, modalBox, btnPrimary, btnCancel, btnEdit, btnDelete, btnNew, pageTitle, pageSubtitle, erroBanner } from '../styles/theme';
 import CampoData from '../components/CampoData';
 import { dataBR } from '../utils/itensCompra';
+import CampoDecimal from '../components/CampoDecimal';
+import { ConsultaFornecedor } from '../components/ConsultaPessoas';
+import { num2 } from '../utils/itensCompra';
 
 const API = 'http://localhost:8080/api';
 
@@ -42,7 +45,7 @@ const aBtn = (bg: string, color: string, border?: string): CSSProperties => ({
 interface FornecedorOpt { id: number; fornecedor: string; }
 interface ParcelaOpt    { id: number; numeroParcela: number; diasVencimento: number; condicaoPagamento?: { id: number; condicao: string }; }
 
-const brl = (v?: number) => `R$ ${Number(v ?? 0).toFixed(2)}`;
+const brl = (v?: number) => `R$ ${num2(Number(v ?? 0))}`;
 const sub: CSSProperties = { display: 'block', fontSize: 11, color: '#8B6E63', fontWeight: 400, marginTop: 2 };
 
 export default function ContasPagar() {
@@ -50,7 +53,6 @@ export default function ContasPagar() {
   const [modal,        setModal]        = useState(false);
   const [form,         setForm]         = useState<FormLocal>(EMPTY);
   const [erro,         setErro]         = useState('');
-  const [fornecedores, setFornecedores] = useState<FornecedorOpt[]>([]);
   const [parcelas,     setParcelas]     = useState<ParcelaOpt[]>([]);
   const [modoVer,      setModoVer]      = useState(false);
   const [contaVer,     setContaVer]     = useState<ContaPagar | null>(null);
@@ -65,11 +67,7 @@ export default function ContasPagar() {
 
   const carregarOpcoes = async () => {
     try {
-      const [f, p] = await Promise.all([
-        axios.get<FornecedorOpt[]>(`${API}/fornecedores`),
-        axios.get<ParcelaOpt[]>(`${API}/parcelas`),
-      ]);
-      setFornecedores(f.data);
+      const p = await axios.get<ParcelaOpt[]>(`${API}/parcelas`);
       setParcelas(p.data);
     } catch (e) { console.error('Erro ao carregar opções:', e); }
   };
@@ -152,6 +150,7 @@ export default function ContasPagar() {
                   <td style={{ ...td, fontWeight: 500 }}>
                     {conta.descricao}
                     {conta.nota && <span style={sub}>Nota de Entrada {conta.nota.numero}/{conta.nota.serie} (mod. {conta.nota.modelo})</span>}
+                    {conta.avulsa && <span style={sub}>Conta a Pagar Avulsa (o cancelamento é da conta inteira, na tela dela)</span>}
                   </td>
                   <td style={td}>{nomeForn(conta.fornecedor)}</td>
                   <td style={{ ...td, color: '#C97B6B', fontWeight: 600 }}>
@@ -175,13 +174,13 @@ export default function ContasPagar() {
                   <td style={td}>
                     {conta.situacao === 'ABERTA' && (<>
                       <button style={aBtn('#D4EDDA', '#2D6A4F')} onClick={() => setBaixa(conta)}>Pagar</button>
-                      <button style={aBtn('#F8D7DA', '#721C24')} onClick={() => handleCancelar(conta.id)}>Cancelar</button>
-                      {!conta.nota && <button style={{ ...btnEdit, marginRight: 0 }} onClick={() => abrirEditar(conta)}>Editar</button>}
+                      {!conta.avulsa && <button style={aBtn('#F8D7DA', '#721C24')} onClick={() => handleCancelar(conta.id)}>Cancelar</button>}
+                      {!conta.nota && !conta.avulsa && <button style={{ ...btnEdit, marginRight: 0 }} onClick={() => abrirEditar(conta)}>Editar</button>}
                     </>)}
                     {conta.situacao === 'PAGA' && (
                       <button style={aBtn('#FDF0E8', '#8B6E63')} onClick={() => abrirEditar(conta, true)}>Ver</button>
                     )}
-                    {conta.situacao === 'CANCELADA' && !conta.nota && (
+                    {conta.situacao === 'CANCELADA' && !conta.nota && !conta.avulsa && (
                       <button style={btnDelete} onClick={() => handleDeletar(conta.id)}>Excluir</button>
                     )}
                   </td>
@@ -215,7 +214,7 @@ export default function ContasPagar() {
               </div>
               <div style={{ gridColumn: 'span 4' }}>
                 <label style={labelStyle}>Valor (R$) *</label>
-                <input type="number" min={0} step={0.01} style={inputStyle} placeholder="0,00" value={form.valor} onChange={e => setForm({ ...form, valor: e.target.value })} disabled={modoVer} />
+                <CampoDecimal min={0} step={0.01} style={inputStyle} placeholder="0,00" value={form.valor} onChange={e => setForm({ ...form, valor: e.target.value })} disabled={modoVer} />
               </div>
               <div style={{ gridColumn: 'span 4' }}>
                 <label style={labelStyle}>Data de Vencimento *</label>
@@ -223,10 +222,7 @@ export default function ContasPagar() {
               </div>
               <div style={{ gridColumn: 'span 4' }}>
                 <label style={labelStyle}>Fornecedor *</label>
-                <select style={sel} value={form.fornecedorId || ''} onChange={e => setForm({ ...form, fornecedorId: e.target.value ? Number(e.target.value) : null })} disabled={modoVer}>
-                  <option value="">Selecione o fornecedor</option>
-                  {fornecedores.map(f => <option key={f.id} value={f.id}>{f.fornecedor}</option>)}
-                </select>
+                <ConsultaFornecedor value={form.fornecedorId} disabled={modoVer} onChange={id => setForm(f => ({ ...f, fornecedorId: id }))} />
               </div>
               <div style={{ gridColumn: 'span 6' }}>
                 <label style={labelStyle}>Parcela</label>

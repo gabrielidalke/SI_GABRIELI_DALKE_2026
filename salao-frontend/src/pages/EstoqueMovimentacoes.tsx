@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { estoqueService, type MovimentacaoEstoque } from '../services/estoqueService';
 import { th, td, card, pageTitle, pageSubtitle } from '../styles/theme';
+import { num2 } from '../utils/itensCompra';
 
 const fmtData = (iso: string) => {
   try {
@@ -54,7 +55,7 @@ export default function EstoqueMovimentacoes() {
                 <td style={td}>{m.quantidade}</td>
                 <td style={td}>{m.saldoAnterior ?? '—'}</td>
                 <td style={{ ...td, fontWeight: 600 }}>{m.saldoResultante}</td>
-                <td style={td}>{m.custoUnitario != null ? `R$ ${Number(m.custoUnitario).toFixed(2)}` : '—'}</td>
+                <td style={td}>{m.custoUnitario != null ? `R$ ${num2(Number(m.custoUnitario))}` : '—'}</td>
                 <td style={td}>{m.custoMedioPosterior != null ? `R$ ${Number(m.custoMedioPosterior).toFixed(4)}` : '—'}</td>
                 <td style={td}>{m.documento || `${origemLabel(m.origemTipo)}${m.origemId ? ` #${m.origemId}` : ''}`}</td>
                 <td style={td}>{fmtData(m.criadoEm)}</td>

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import type { Servico } from '../../services/servicoService';
 import { servicoService } from '../../services/servicoService';
 import { th, td, card, badge, btnNew, btnEdit, btnDelete, pageTitle, pageSubtitle } from '../../styles/theme';
+import { num2 } from '../../utils/itensCompra';
 
 export default function ServicoList() {
   const [servicos, setServicos] = useState<Servico[]>([]);
@@ -39,7 +40,7 @@ export default function ServicoList() {
                 <td style={{ ...td, color: '#8B6E63' }}>{s.id}</td>
                 <td style={{ ...td, fontWeight: 500 }}>{s.nome}</td>
                 <td style={td}>{s.duracaoMin} min</td>
-                <td style={{ ...td, color: '#C97B6B', fontWeight: 600 }}>R$ {Number(s.preco).toFixed(2)}</td>
+                <td style={{ ...td, color: '#C97B6B', fontWeight: 600 }}>R$ {num2(Number(s.preco))}</td>
                 <td style={td}><span style={badge(s.ativo)}>{s.ativo ? 'Ativo' : 'Inativo'}</span></td>
                 <td style={td}>
                   <button style={btnEdit} onClick={() => navigate(`/servicos/${s.id}`)}>Editar</button>

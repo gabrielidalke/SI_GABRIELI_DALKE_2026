@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import type { Produto } from '../../services/produtoService';
 import { produtoService } from '../../services/produtoService';
 import { th, td, card, badge, btnNew, btnEdit, btnDelete, pageTitle, pageSubtitle } from '../../styles/theme';
+import { num2 } from '../../utils/itensCompra';
 
 export default function ProdutoList() {
   const [produtos, setProdutos] = useState<Produto[]>([]);
@@ -38,7 +39,7 @@ export default function ProdutoList() {
               <tr key={p.id} style={{ borderTop: '1px solid #F0E6DC' }}>
                 <td style={{ ...td, color: '#8B6E63' }}>{p.id}</td>
                 <td style={{ ...td, fontWeight: 500 }}>{p.nome}</td>
-                <td style={{ ...td, color: '#C97B6B', fontWeight: 600 }}>R$ {Number(p.preco).toFixed(2)}</td>
+                <td style={{ ...td, color: '#C97B6B', fontWeight: 600 }}>R$ {num2(Number(p.preco))}</td>
                 <td style={td}>{p.quantidade}</td>
                 <td style={{ ...td, fontFamily: 'monospace, monospace', fontSize: 13 }}>{p.ncmSh?.codigo || '—'}</td>
                 <td style={td}><span style={badge(p.ativo)}>{p.ativo ? 'Ativo' : 'Inativo'}</span></td>

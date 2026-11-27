@@ -3,6 +3,8 @@ import { useNavigate, useParams } from 'react-router-dom';
 import type { Servico } from '../../services/servicoService';
 import { servicoService } from '../../services/servicoService';
 import { inputStyle, labelStyle, card, btnPrimary, btnCancel, pageTitle, pageSubtitle, erroBanner } from '../../styles/theme';
+import { useAlteracoesPendentes } from '../../utils/alteracoesPendentes';
+import CampoDecimal from '../../components/CampoDecimal';
 
 // Duração e preço ficam como texto enquanto o campo é editado: guardar já como number
 // faz o React reescrever o valor a cada tecla (o "." do decimal some assim que é digitado,
@@ -17,9 +19,17 @@ interface FormState {
 
 const EMPTY: FormState = { nome: '', descricao: '', duracaoMin: '', preco: '', ativo: true };
 
-export default function ServicoForm() {
-  const { id } = useParams();
+interface Props {
+  embutido?: boolean;                  // aberto dentro de outra tela (ex.: Nota de Serviço)
+  onSalvo?: (s: Servico) => void;      // devolve o serviço criado para já ficar selecionado
+  onCancelar?: () => void;
+}
+
+export default function ServicoForm({ embutido = false, onSalvo, onCancelar }: Props) {
+  const { id: idRota } = useParams();
+  const id = embutido ? undefined : idRota;
   const navigate = useNavigate();
+  const { sair, monitorar } = useAlteracoesPendentes(); // "Descartar alterações?" ao sair com algo alterado
   const [form, setForm] = useState<FormState>(EMPTY);
   const [erro, setErro] = useState('');
 
@@ -42,11 +52,15 @@ export default function ServicoForm() {
     const duracaoMin = Number(form.duracaoMin);
     const preco = Number(form.preco);
     if (!form.duracaoMin || duracaoMin <= 0) { setErro('Duração deve ser maior que zero.'); return; }
+    if (!Number.isInteger(duracaoMin)) { setErro('Duração deve ser um número inteiro de minutos.'); return; }
     if (!form.preco || preco <= 0) { setErro('Preço deve ser maior que zero.'); return; }
     const payload: Servico = { nome: form.nome, descricao: form.descricao, duracaoMin, preco, ativo: form.ativo };
     try {
       if (id) await servicoService.atualizar(Number(id), payload);
-      else await servicoService.salvar(payload);
+      else {
+        const r = await servicoService.salvar(payload);
+        if (embutido) { onSalvo?.(r.data); return; }
+      }
       navigate('/servicos');
     } catch (e: any) {
       setErro(e?.response?.data?.mensagem || e?.response?.data?.message || 'Erro ao salvar.');
@@ -54,7 +68,7 @@ export default function ServicoForm() {
   };
 
   return (
-    <div style={{ padding: 32, width: '100%', maxWidth: '100%', boxSizing: 'border-box' }}>
+    <div {...monitorar} style={{ padding: 32, width: '100%', maxWidth: '100%', boxSizing: 'border-box' }}>
       <div style={{ marginBottom: 32 }}>
         <h2 style={pageTitle}>{id ? 'Editar' : 'Novo'} Serviço</h2>
         <p style={pageSubtitle}>{id ? 'Atualize os dados do serviço' : 'Preencha os dados do novo serviço'}</p>
@@ -76,7 +90,7 @@ export default function ServicoForm() {
           </div>
           <div>
             <label style={labelStyle}>Preço (R$) *</label>
-            <input type="number" min={0} step={0.01} style={inputStyle} placeholder="Ex: 80.00" value={form.preco} onChange={e => set({ preco: e.target.value })} />
+            <CampoDecimal min={0} step={0.01} style={inputStyle} placeholder="Ex: 80,00" value={form.preco} onChange={e => set({ preco: e.target.value })} />
           </div>
         </div>
         <div style={{ marginBottom: 28, display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -85,7 +99,7 @@ export default function ServicoForm() {
         </div>
         <div style={{ display: 'flex', gap: 12 }}>
           <button onClick={salvar} style={btnPrimary}>Salvar</button>
-          <button onClick={() => navigate('/servicos')} style={btnCancel}>Voltar</button>
+          <button onClick={() => sair(embutido ? onCancelar : () => navigate('/servicos'))} style={btnCancel}>{embutido ? 'Cancelar' : 'Voltar'}</button>
         </div>
       </div>
     </div>

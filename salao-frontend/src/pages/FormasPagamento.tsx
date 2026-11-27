@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { formaPagamentoService, type FormaPagamento, type FormaPagamentoRequest } from '../services/formaPagamentoService';
 import { th, td, inputStyle, labelStyle, card, modalOverlay, modalBox, btnPrimary, btnCancel, btnEdit, btnDelete, badge, btnNew, pageTitle, pageSubtitle, erroBanner } from '../styles/theme';
+import CampoDecimal from '../components/CampoDecimal';
 
 // Percentual/dias ficam como texto enquanto editados: guardar já como number faz o React
 // reescrever o valor a cada tecla (o "." do decimal some assim que é digitado, "2.5" vira "2"
@@ -109,7 +110,7 @@ export default function FormasPagamento() {
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
                 <div>
                   <label style={labelStyle}>Percentual (%)</label>
-                  <input type="number" min={0} max={100} step={0.01} style={inputStyle} placeholder="Ex: 2.50" value={form.percentual} onChange={e => setForm({ ...form, percentual: e.target.value })} />
+                  <CampoDecimal min={0} max={100} step={0.01} style={inputStyle} placeholder="Ex: 2,50" value={form.percentual} onChange={e => setForm({ ...form, percentual: e.target.value })} />
                 </div>
                 <div>
                   <label style={labelStyle}>Nº Dias</label>

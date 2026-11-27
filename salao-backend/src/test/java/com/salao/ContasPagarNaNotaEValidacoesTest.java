@@ -45,7 +45,7 @@ class ContasPagarNaNotaEValidacoesTest {
     @Autowired JdbcTemplate jdbc;
 
     private final LocalDate hoje = LocalDate.now();
-    private long fornA, fornInativo, shampoo, condicao3060, condicaoInativa, classMercadoria;
+    private long fornA, fornInativo, shampoo, condicao3060, condicaoInativa, condicaoAVista, classMercadoria;
 
     @BeforeEach
     void preparaBancoDescartavel() {
@@ -66,6 +66,8 @@ class ContasPagarNaNotaEValidacoesTest {
         jdbc.update("insert into parcelas(numero_parcela, dias_vencimento, percentual, forma_pagamento_id, condicao_pagamento_id) values (1, 30, 50, ?, ?)", boleto, condicao3060);
         jdbc.update("insert into parcelas(numero_parcela, dias_vencimento, percentual, forma_pagamento_id, condicao_pagamento_id) values (2, 60, 50, ?, ?)", boleto, condicao3060);
         condicaoInativa = id("insert into condicoes_pagamento(condicao, ativo) values ('Antiga', false) returning id");
+        condicaoAVista = id("insert into condicoes_pagamento(condicao) values ('À vista') returning id");
+        jdbc.update("insert into parcelas(numero_parcela, dias_vencimento, percentual, forma_pagamento_id, condicao_pagamento_id) values (1, 0, 100, ?, ?)", boleto, condicaoAVista);
         jdbc.update("insert into parcelas(numero_parcela, dias_vencimento, percentual, forma_pagamento_id, condicao_pagamento_id) values (1, 0, 100, ?, ?)", boleto, condicaoInativa);
 
         classMercadoria = id("select id from classificacoes_conta order by id limit 1");
@@ -380,8 +382,9 @@ class ContasPagarNaNotaEValidacoesTest {
     }
 
     private String nota(long numero, long fornecedorId, LocalDate emissao, String extras, String... itens) {
+        String condicao = extras.contains("condicaoPagamentoId") ? "" : ",\"condicaoPagamentoId\":" + condicaoAVista;
         return "{\"modelo\":55,\"serie\":1,\"numero\":" + numero + ",\"fornecedorId\":" + fornecedorId
-                + ",\"dataEmissao\":\"" + emissao + "\"" + extras + ",\"itens\":[" + String.join(",", itens) + "]}";
+                + ",\"dataEmissao\":\"" + emissao + "\"" + condicao + extras + ",\"itens\":[" + String.join(",", itens) + "]}";
     }
 
     private String notaComChave(int modelo, int serie, int numero, long fornecedorId, LocalDate emissao, String... itens) {

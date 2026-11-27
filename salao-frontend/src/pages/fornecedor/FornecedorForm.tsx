@@ -7,6 +7,7 @@ import { inputStyle, labelStyle, card, pageTitle, pageSubtitle } from '../../sty
 import CidadeAutocomplete from '../../components/CidadeAutocomplete';
 import TipoPessoaToggle from '../../components/TipoPessoaToggle';
 import CampoCondicaoPagamento from '../../components/CampoCondicaoPagamento';
+import { useAlteracoesPendentes } from '../../utils/alteracoesPendentes';
 
 const g12: CSSProperties = { display: 'grid', gridTemplateColumns: 'repeat(12, 1fr)', gap: 16, marginBottom: 24 };
 
@@ -68,6 +69,7 @@ export default function FornecedorForm({ embutido = false, onSalvo, onCancelar }
   const { id: idRota } = useParams();
   const id = embutido ? undefined : idRota;
   const navigate = useNavigate();
+  const { sair, monitorar } = useAlteracoesPendentes(); // "Descartar alterações?" ao sair com algo alterado
   const [form, setForm] = useState<FornecedorRequest>(EMPTY);
   const [erro, setErro] = useState('');
   const topoRef = useRef<HTMLDivElement>(null);
@@ -137,7 +139,7 @@ export default function FornecedorForm({ embutido = false, onSalvo, onCancelar }
   };
 
   return (
-    <div ref={topoRef} style={{ padding: 32, width: '100%', maxWidth: '100%', boxSizing: 'border-box' }}>
+    <div {...monitorar} ref={topoRef} style={{ padding: 32, width: '100%', maxWidth: '100%', boxSizing: 'border-box' }}>
       {/* Cabeçalho */}
       <div style={{ marginBottom: 32 }}>
         <h2 style={pageTitle}>{id ? 'Editar' : 'Novo'} Fornecedor</h2>
@@ -382,7 +384,7 @@ export default function FornecedorForm({ embutido = false, onSalvo, onCancelar }
           Salvar Fornecedor
         </button>
         {embutido && (
-          <button type="button" onClick={onCancelar}
+          <button type="button" onClick={() => sair(onCancelar)}
             style={{ marginTop: 10, background: 'none', border: '1px solid #C97B6B', color: '#C97B6B', borderRadius: 8, padding: 12, width: '100%', cursor: 'pointer', fontSize: 14, fontWeight: 600 }}>
             Cancelar
           </button>

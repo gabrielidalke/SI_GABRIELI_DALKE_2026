@@ -110,4 +110,31 @@ public class ContasPagar {
 
     @Column(name = "nota_fornecedor_id")
     private Long notaFornecedorId;
+
+    // Conta a Pagar Avulsa: documento do fornecedor sem nota de entrada (Modelo + Série + Número + Fornecedor),
+    // uma conta por parcela; nulos nas contas de nota e nas lançadas uma a uma
+    @Column(name = "avulsa_modelo", length = 3)
+    private String avulsaModelo;
+
+    @Column(name = "avulsa_serie", length = 3)
+    private String avulsaSerie;
+
+    @Column(name = "avulsa_numero", length = 9)
+    private String avulsaNumero;
+
+    @Column(name = "data_emissao")
+    private LocalDate dataEmissao;
+
+    @Column(name = "numero_parcela")
+    private Integer numeroParcela;
+
+    @Column(name = "total_parcelas")
+    private Integer totalParcelas;
+
+    @Column(length = 500)
+    private String observacoes;
+
+    public boolean ehAvulsa() {
+        return avulsaNumero != null;
+    }
 }

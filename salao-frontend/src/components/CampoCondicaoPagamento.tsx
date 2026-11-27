@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { condicaoPagamentoService, type CondicaoPagamento } from '../services/condicaoPagamentoService';
 import CondicaoPagamentoForm from '../pages/condicao/CondicaoPagamentoForm';
 import ModalCadastro from './ModalCadastro';
-import { inputStyle } from '../styles/theme';
+import CampoConsulta from './CampoConsulta';
+import { num2 } from '../utils/itensCompra';
 
 interface Props {
   value: number | null;
@@ -12,41 +13,41 @@ interface Props {
   placeholder?: string;
 }
 
-// Select de condição de pagamento com "+ Nova": cadastra a condição sem sair da tela e já a seleciona
-export default function CampoCondicaoPagamento({ value, onChange, disabled, placeholder = 'Selecione' }: Props) {
+const todas = () => condicaoPagamentoService.listar().then(r => r.data);
+const ativas = () => todas().then(l => l.filter(c => c.ativo !== false));
+
+// Condição de pagamento no padrão "Buscar ...": lista com pesquisa e "+ Nova Condição" sem sair da tela
+export default function CampoCondicaoPagamento({ value, onChange, disabled, placeholder = 'Clique para buscar a condição' }: Props) {
   const [condicoes, setCondicoes] = useState<CondicaoPagamento[]>([]);
-  const [cadastrando, setCadastrando] = useState(false);
+  const criadas = useRef(new Set<number>());
 
-  useEffect(() => {
-    condicaoPagamentoService.listar().then(r => setCondicoes(r.data)).catch(() => setCondicoes([]));
-  }, []);
+  useEffect(() => { todas().then(setCondicoes).catch(() => setCondicoes([])); }, []);
 
-  const criada = (c: CondicaoPagamento) => {
-    setCadastrando(false);
-    setCondicoes(prev => [...prev, c]);
-    onChange(c.id, c);
+  const escolher = (c: CondicaoPagamento) => {
+    setCondicoes(prev => (prev.some(x => x.id === c.id) ? prev : [...prev, c]));
+    onChange(c.id, criadas.current.has(c.id) ? c : undefined);
   };
 
   return (
-    <>
-      <div style={{ display: 'flex', gap: 6 }}>
-        <select style={{ ...inputStyle, cursor: disabled ? 'not-allowed' : 'pointer' }} value={value ?? ''} disabled={disabled}
-          onChange={e => onChange(e.target.value ? Number(e.target.value) : null)}>
-          <option value="">{placeholder}</option>
-          {condicoes.filter(c => c.ativo !== false || c.id === value).map(c => <option key={c.id} value={c.id}>{c.condicao}</option>)}
-        </select>
-        {!disabled && (
-          <button type="button" title="Cadastrar nova condição de pagamento" onClick={() => setCadastrando(true)}
-            style={{ backgroundColor: '#C97B6B', color: 'white', border: 'none', borderRadius: 8, padding: '0 12px', cursor: 'pointer', fontSize: 12, fontWeight: 700, whiteSpace: 'nowrap' }}>
-            + Nova
-          </button>
-        )}
-      </div>
-      {cadastrando && (
-        <ModalCadastro aberto onFechar={() => setCadastrando(false)}>
-          <CondicaoPagamentoForm embutido onSalvo={criada} onCancelar={() => setCadastrando(false)} />
+    <CampoConsulta<CondicaoPagamento>
+      titulo="Buscar Condição de Pagamento" valor={condicoes.find(c => c.id === value)?.condicao ?? ''}
+      disabled={disabled} placeholder={placeholder === 'Selecione' ? 'Clique para buscar a condição' : placeholder}
+      carregar={ativas} chave={c => c.id} texto={c => `${c.id} ${c.condicao}`} vazio="Nenhuma condição de pagamento ativa cadastrada."
+      colunas={[
+        { titulo: 'ID', render: c => c.id },
+        { titulo: 'Condição', render: c => <strong>{c.condicao}</strong> },
+        { titulo: 'Parcelas', render: c => c.parcelas?.length ?? 0 },
+        { titulo: 'Multa %', render: c => num2(c.multa ?? 0) },
+        { titulo: 'Juro %', render: c => num2(c.juro ?? 0) },
+        { titulo: 'Desconto %', render: c => num2(c.desconto ?? 0) },
+      ]}
+      onSelecionar={escolher} onLimpar={() => onChange(null)}
+      rotuloNovo="+ Nova Condição"
+      cadastro={(criado, fechar) => (
+        <ModalCadastro aberto onFechar={fechar}>
+          <CondicaoPagamentoForm embutido onCancelar={fechar}
+            onSalvo={c => { criadas.current.add(c.id); criado(c); }} />
         </ModalCadastro>
-      )}
-    </>
+      )} />
   );
 }

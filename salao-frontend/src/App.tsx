@@ -7,6 +7,10 @@ import ServicoForm from './pages/servico/ServicoForm';
 import Produtos from './pages/Produtos';
 import Marcas from './pages/Marcas';
 import Funcoes from './pages/Funcoes';
+import Registros from './pages/Registros';
+import ContasPagarAvulsa from './pages/ContasPagarAvulsa';
+import NotasSaidaLista from './pages/notasaida/NotasSaidaLista';
+import NotaSaidaForm from './pages/notasaida/NotaSaidaForm';
 import UnidadesMedida from './pages/UnidadesMedida';
 import ClienteList from './pages/cliente/ClienteList';
 import ClienteForm from './pages/cliente/ClienteForm';
@@ -60,6 +64,14 @@ export default function App() {
             <Route path="/clientes/editar/:id" element={<ClienteForm />} />
             <Route path="/funcionarios" element={<FuncionarioList />} />
             <Route path="/funcoes" element={<Funcoes />} />
+            <Route path="/registros" element={<Registros />} />
+            <Route path="/contas-pagar-avulsa" element={<ContasPagarAvulsa />} />
+            <Route path="/notas-saida" element={<NotasSaidaLista key="lista-saida" tipo="saida" />} />
+            <Route path="/notas-saida/nova" element={<NotaSaidaForm key="saida" tipo="saida" />} />
+            <Route path="/notas-saida/:modelo/:serie/:numero/:clienteId" element={<NotaSaidaForm key="saida" tipo="saida" />} />
+            <Route path="/notas-servico" element={<NotasSaidaLista key="lista-servico" tipo="servico" />} />
+            <Route path="/notas-servico/nova" element={<NotaSaidaForm key="servico" tipo="servico" />} />
+            <Route path="/notas-servico/:modelo/:serie/:numero/:clienteId" element={<NotaSaidaForm key="servico" tipo="servico" />} />
             <Route path="/funcionarios/novo" element={<FuncionarioForm />} />
             <Route path="/funcionarios/:id" element={<FuncionarioForm />} />
             <Route path="/paises" element={<Paises />} />

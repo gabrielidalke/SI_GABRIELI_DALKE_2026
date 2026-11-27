@@ -28,7 +28,7 @@ public record NotaEntradaRequestDTO(
         @NotNull(message = "Fornecedor é obrigatório") Long fornecedorId,
         @NotNull(message = "Data de emissão é obrigatória") LocalDate dataEmissao,
         LocalDate dataChegada,
-        @Pattern(regexp = "CIF|FOB", message = "Tipo de frete deve ser CIF ou FOB") String tipoFrete,
+        @Pattern(regexp = "CIF|FOB|OUT", message = "Tipo de frete deve ser CIF, FOB ou Outros") String tipoFrete,
         @PositiveOrZero(message = "Valor do frete não pode ser negativo")
         @Digits(integer = 10, fraction = 2, message = "Valor do frete inválido (máximo 2 decimais)") BigDecimal valorFrete,
         @PositiveOrZero(message = "Valor do seguro não pode ser negativo")

@@ -11,6 +11,7 @@ import java.util.List;
 public class ServicoService {
 
     private final ServicoRepository repository;
+    private final com.salao.modules.agendamento.AgendamentoRepository agendamentoRepository;
 
     public List<Servico> listar() {
         return repository.findAll();
@@ -45,6 +46,8 @@ public class ServicoService {
     }
 
     public void deletar(Long id) {
+        if (agendamentoRepository.existsByServicosId(id))
+            throw new RuntimeException("Não é possível excluir: o serviço já foi usado. Desative-o em vez de excluir.");
         repository.deleteById(id);
     }
 }

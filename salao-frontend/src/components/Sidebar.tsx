@@ -1,17 +1,19 @@
 import { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { podeSairDaTela } from '../utils/alteracoesPendentes';
 import {
   Calendar, Users, UserCheck, Briefcase, Scissors, Package, Tag, Truck, Ruler, Boxes,
   CreditCard, MapPin, ChevronDown, ChevronUp,
-  ArrowDownCircle, ArrowUpCircle, FileText,
+  ArrowDownCircle, ArrowUpCircle, FileText, History,
 } from 'lucide-react';
 
-const financeiroRotas = ['/formas-pagamento', '/condicoes-pagamento', '/contas-pagar', '/contas-receber'];
+const financeiroRotas = ['/formas-pagamento', '/condicoes-pagamento', '/contas-pagar', '/contas-pagar-avulsa', '/contas-receber'];
 const localizacaoRotas = ['/paises', '/estados', '/cidades'];
-const fiscalRotas = ['/pedidos-compra', '/notas-entrada', '/vendas', '/notas-fiscais-saida', '/notas-fiscais-servico', '/ncm-sh', '/classificacoes-conta'];
+const fiscalRotas = ['/pedidos-compra', '/notas-entrada', '/notas-saida', '/notas-servico', '/ncm-sh', '/classificacoes-conta'];
 
 export default function Sidebar() {
-  const navigate = useNavigate();
+  const navegar = useNavigate();
+  const navigate = (path: string) => { if (podeSairDaTela()) navegar(path); };
   const location = useLocation();
 
   const [financeiroAberto, setFinanceiroAberto] = useState(() =>
@@ -24,7 +26,8 @@ export default function Sidebar() {
     fiscalRotas.some(p => location.pathname.startsWith(p))
   );
 
-  const ativo = (path: string) => location.pathname.startsWith(path);
+  // /contas-pagar não pode ficar marcado em /contas-pagar-avulsa
+  const ativo = (path: string) => location.pathname === path || location.pathname.startsWith(path + '/');
 
   const mainItems = [
     { label: 'Agendamentos', path: '/agendamentos', icon: <Calendar size={16} /> },
@@ -98,6 +101,7 @@ export default function Sidebar() {
               { label: 'Formas de Pgto',    path: '/formas-pagamento',    icon: null },
               { label: 'Condições de Pgto', path: '/condicoes-pagamento', icon: null },
               { label: 'Contas a Pagar',    path: '/contas-pagar',        icon: <ArrowDownCircle size={13} /> },
+              { label: 'Contas a Pagar Avulsa', path: '/contas-pagar-avulsa', icon: <ArrowDownCircle size={13} /> },
               { label: 'Contas a Receber',  path: '/contas-receber',      icon: <ArrowUpCircle size={13} /> },
             ].map(item => (
               <button
@@ -164,9 +168,8 @@ export default function Sidebar() {
           <div>
             {[
               { label: 'Notas de Entrada',         path: '/notas-entrada' },
-              { label: 'Vendas',                   path: '/vendas' },
-              { label: 'Notas Fiscais de Saída',   path: '/notas-fiscais-saida' },
-              { label: 'Notas Fiscais de Serviço', path: '/notas-fiscais-servico' },
+              { label: 'Notas de Saída',           path: '/notas-saida' },
+              { label: 'Notas de Serviço',         path: '/notas-servico' },
               { label: 'NCM / SH',                 path: '/ncm-sh' },
               { label: 'Classificações de Conta',  path: '/classificacoes-conta' },
             ].map(item => (
@@ -180,6 +183,15 @@ export default function Sidebar() {
             ))}
           </div>
         )}
+
+        <div style={{ height: 1, backgroundColor: '#F0E6DC', margin: '10px 8px' }} />
+        <button
+          onClick={() => navigate('/registros')}
+          className={`sidebar-item${ativo('/registros') ? ' active' : ''}`}
+        >
+          <span className="item-icon"><History size={16} /></span>
+          Registros
+        </button>
       </nav>
     </aside>
   );

@@ -2,10 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { transportadoraService } from '../../services/transportadoraService';
-import type { TransportadoraRequest } from '../../services/transportadoraService';
+import type { Transportadora, TransportadoraRequest } from '../../services/transportadoraService';
 import { inputStyle, labelStyle, card, pageTitle, pageSubtitle } from '../../styles/theme';
 import CidadeAutocomplete from '../../components/CidadeAutocomplete';
 import TipoPessoaToggle from '../../components/TipoPessoaToggle';
+import { useAlteracoesPendentes } from '../../utils/alteracoesPendentes';
 
 const g12: CSSProperties = { display: 'grid', gridTemplateColumns: 'repeat(12, 1fr)', gap: 16, marginBottom: 24 };
 
@@ -52,9 +53,17 @@ const EMPTY: TransportadoraRequest = {
   cidadeId: null,
 };
 
-export default function TransportadoraForm() {
-  const { id } = useParams();
+interface Props {
+  embutido?: boolean;                        // aberto dentro de outra tela (ex.: Nota de Saída)
+  onSalvo?: (t: Transportadora) => void;     // devolve a transportadora criada para já ficar selecionada
+  onCancelar?: () => void;
+}
+
+export default function TransportadoraForm({ embutido = false, onSalvo, onCancelar }: Props) {
+  const { id: idRota } = useParams();
+  const id = embutido ? undefined : idRota;
   const navigate = useNavigate();
+  const { sair, monitorar } = useAlteracoesPendentes(); // "Descartar alterações?" ao sair com algo alterado
   const [form, setForm] = useState<TransportadoraRequest>(EMPTY);
   const [erro, setErro] = useState('');
   const topoRef = useRef<HTMLDivElement>(null);
@@ -103,7 +112,10 @@ export default function TransportadoraForm() {
     setErro('');
     try {
       if (id) await transportadoraService.atualizar(Number(id), form);
-      else await transportadoraService.criar(form);
+      else {
+        const r = await transportadoraService.criar(form);
+        if (embutido) { onSalvo?.(r.data); return; }
+      }
       navigate('/transportadoras');
     } catch (e: any) {
       mostrarErro(e?.response?.data?.mensagem || e?.response?.data?.message || 'Erro ao salvar.');
@@ -111,7 +123,7 @@ export default function TransportadoraForm() {
   };
 
   return (
-    <div ref={topoRef} style={{ padding: 32, width: '100%', maxWidth: '100%', boxSizing: 'border-box' }}>
+    <div {...monitorar} ref={topoRef} style={{ padding: 32, width: '100%', maxWidth: '100%', boxSizing: 'border-box' }}>
       <div style={{ marginBottom: 32 }}>
         <h2 style={pageTitle}>{id ? 'Editar' : 'Nova'} Transportadora</h2>
         <p style={pageSubtitle}>Preencha os dados da transportadora abaixo</p>
@@ -269,6 +281,12 @@ export default function TransportadoraForm() {
         >
           Salvar Transportadora
         </button>
+        {embutido && (
+          <button type="button" onClick={() => sair(onCancelar)}
+            style={{ marginTop: 10, background: 'none', border: '1px solid #C97B6B', color: '#C97B6B', borderRadius: 8, padding: 12, width: '100%', cursor: 'pointer', fontSize: 14, fontWeight: 600 }}>
+            Cancelar
+          </button>
+        )}
       </div>
     </div>
   );

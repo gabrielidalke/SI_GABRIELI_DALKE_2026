@@ -19,4 +19,16 @@ public interface ContasPagarRepository extends JpaRepository<ContasPagar, Long> 
             """)
     List<ContasPagar> findByNota(@Param("numero") Integer numero, @Param("serie") Integer serie,
                                  @Param("modelo") Integer modelo, @Param("fornecedorId") Long fornecedorId);
+
+    // Contas a Pagar Avulsa (uma por parcela do documento)
+    List<ContasPagar> findByAvulsaNumeroIsNotNullOrderByIdDesc();
+
+    @Query("""
+            select c from ContasPagar c
+            where c.fornecedor.id = :fornecedorId and c.avulsaModelo = :modelo
+              and c.avulsaSerie = :serie and c.avulsaNumero = :numero
+            order by c.numeroParcela, c.id
+            """)
+    List<ContasPagar> findAvulsa(@Param("fornecedorId") Long fornecedorId, @Param("modelo") String modelo,
+                                 @Param("serie") String serie, @Param("numero") String numero);
 }

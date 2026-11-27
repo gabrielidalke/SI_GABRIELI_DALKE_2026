@@ -3,6 +3,9 @@ import type { Produto } from '../services/produtoService';
 import type { ClassificacaoConta } from '../services/classificacaoContaService';
 import { calcularItem, fmt, somar, totalGeral, type Despesas, type ItemCalculado, type ItemLocal } from '../utils/itensCompra';
 import { inputStyle, labelStyle, th, erroBanner } from '../styles/theme';
+import { ConsultaClassificacao, ConsultaProduto } from './Consultas';
+import CampoDecimal from './CampoDecimal';
+import { num2 } from '../utils/itensCompra';
 
 const sel: CSSProperties = { ...inputStyle, cursor: 'pointer' };
 const somenteExibicao: CSSProperties = { ...inputStyle, backgroundColor: '#F5F0ED', color: '#8B6E63' };
@@ -15,12 +18,13 @@ const calculado = (n: number, input: string) => (input === '' ? '' : String(n));
 interface PainelProps {
   item: ItemLocal;
   produtos: Produto[];
-  classificacoes: ClassificacaoConta[];
+  classificacoes?: ClassificacaoConta[]; // a lista fica na consulta; mantido para quem já passa
   classificacaoTravada: boolean;
   desabilitado: boolean;
   editando: boolean;
   erro: string;
-  onProduto: (produtoId: number | '') => void;
+  onProduto: (produtoId: number | '', produto?: Produto) => void; // produto: o escolhido/cadastrado na consulta
+  onClassificacao?: (c?: ClassificacaoConta) => void;
   onMudar: (changes: Partial<ItemLocal>) => void;
   onAdicionar: () => void;
   onCancelarEdicao: () => void;
@@ -28,8 +32,8 @@ interface PainelProps {
 
 // Painel "Adicionar Produto" — o mesmo no Pedido de Compra e na Nota de Entrada
 export function PainelProduto({
-  item, produtos, classificacoes, classificacaoTravada, desabilitado, editando, erro,
-  onProduto, onMudar, onAdicionar, onCancelarEdicao,
+  item, produtos, classificacaoTravada, desabilitado, editando, erro,
+  onProduto, onClassificacao, onMudar, onAdicionar, onCancelarEdicao,
 }: PainelProps) {
   const c = calcularItem(item);
   const produto = produtos.find(p => p.id === item.produtoId);
@@ -40,21 +44,13 @@ export function PainelProduto({
       <div style={g12}>
         <div style={{ gridColumn: 'span 4' }}>
           <label style={labelStyle}>Produto *</label>
-          <select style={sel} value={item.produtoId} disabled={desabilitado}
-            onChange={e => onProduto(e.target.value ? Number(e.target.value) : '')}>
-            <option value="">Selecione</option>
-            {produtos.filter(p => p.ativo !== false || p.id === item.produtoId)
-              .map(p => <option key={p.id} value={p.id}>{p.nome}</option>)}
-          </select>
+          <ConsultaProduto value={item.produtoId} disabled={desabilitado} semNovo={editando} semLimpar
+            onChange={(id, p) => onProduto(id ?? '', p)} />
         </div>
         <div style={{ gridColumn: 'span 3' }}>
           <label style={labelStyle}>Classificação da Conta *</label>
-          <select style={sel} value={item.classificacaoContaId} disabled={desabilitado || classificacaoTravada}
-            onChange={e => onMudar({ classificacaoContaId: e.target.value ? Number(e.target.value) : '' })}>
-            <option value="">Selecione</option>
-            {classificacoes.filter(x => x.ativo !== false || x.id === item.classificacaoContaId)
-              .map(x => <option key={x.id} value={x.id}>{x.nome}</option>)}
-          </select>
+          <ConsultaClassificacao value={item.classificacaoContaId} disabled={desabilitado || classificacaoTravada} semLimpar
+            onChange={(id, c) => { onMudar({ classificacaoContaId: id ?? '' }); onClassificacao?.(c); }} />
           {classificacaoTravada && <p style={dica}>Item já salvo: a classificação não pode ser alterada.</p>}
         </div>
         <div style={{ gridColumn: 'span 1' }}>
@@ -63,24 +59,24 @@ export function PainelProduto({
         </div>
         <div style={{ gridColumn: 'span 2' }}>
           <label style={labelStyle}>Qtd. *</label>
-          <input type="number" min={0.001} step={0.001} style={inputStyle} value={item.quantidade} disabled={desabilitado}
+          <CampoDecimal min={0.001} step={0.001} style={inputStyle} value={item.quantidade} disabled={desabilitado}
             onChange={e => onMudar({ quantidade: e.target.value })} />
         </div>
         <div style={{ gridColumn: 'span 2' }}>
           <label style={labelStyle}>Valor Unit. (R$) *</label>
-          <input type="number" min={0} step={0.01} style={inputStyle} value={item.valorUnitario} disabled={desabilitado}
+          <CampoDecimal min={0} step={0.01} style={inputStyle} value={item.valorUnitario} disabled={desabilitado}
             onChange={e => onMudar({ valorUnitario: e.target.value })} />
         </div>
 
         <div style={{ gridColumn: 'span 2' }}>
           <label style={labelStyle}>Desconto (%)</label>
-          <input type="number" min={0} max={100} step={0.01} style={inputStyle} disabled={desabilitado}
+          <CampoDecimal min={0} max={100} step={0.01} style={inputStyle} disabled={desabilitado}
             value={emPercentual ? item.descontoInput : calculado(c.descontoPercentual, item.descontoInput)}
             onChange={e => onMudar({ descontoModo: 'PERCENTUAL', descontoInput: e.target.value })} />
         </div>
         <div style={{ gridColumn: 'span 2' }}>
           <label style={labelStyle}>Desc. Unit. (R$)</label>
-          <input type="number" min={0} step={0.01} style={inputStyle} disabled={desabilitado}
+          <CampoDecimal min={0} step={0.01} style={inputStyle} disabled={desabilitado}
             value={emPercentual ? calculado(c.descontoUnitario, item.descontoInput) : item.descontoInput}
             onChange={e => onMudar({ descontoModo: 'VALOR', descontoInput: e.target.value })} />
         </div>
@@ -96,9 +92,15 @@ export function PainelProduto({
           <label style={labelStyle}>Valor c/ Desconto</label>
           <input style={{ ...somenteExibicao, color: '#C97B6B', fontWeight: 700 }} value={fmt(c.liquido)} disabled />
         </div>
-        <p style={{ gridColumn: '1 / span 10', ...dica, marginTop: -8 }}>
-          O desconto sai do valor unitário: em % ou em R$ por unidade. Valor c/ Desconto = Qtd. x Vlr. Unit. c/ Desc.
-        </p>
+        {c.descontoUnitario > (Number(item.valorUnitario) || 0) ? (
+          <p style={{ gridColumn: '1 / span 10', ...dica, color: '#721C24', fontWeight: 600, marginTop: -8 }}>
+            O desconto não pode ser maior que o valor unitário.
+          </p>
+        ) : (
+          <p style={{ gridColumn: '1 / span 10', ...dica, marginTop: -8 }}>
+            O desconto sai do valor unitário: em % ou em R$ por unidade. Valor c/ Desconto = Qtd. x Vlr. Unit. c/ Desc.
+          </p>
+        )}
         <div style={{ gridColumn: '11 / span 2', gridRow: 2, display: 'flex', alignItems: 'flex-end', gap: 8, flexWrap: 'wrap' }}>
           <button type="button" onClick={onAdicionar} disabled={desabilitado}
             style={{ backgroundColor: 'transparent', border: '1px dashed #C97B6B', color: '#C97B6B', borderRadius: 6, padding: '10px 18px', cursor: 'pointer', fontSize: 13, fontWeight: 600, flex: 1 }}>
@@ -134,7 +136,7 @@ export function BlocoTotais({ itens, despesas, desabilitado, rotuloTotal, onMuda
   const campo = (rotulo: string, chave: keyof Despesas) => (
     <div style={{ gridColumn: 'span 2' }}>
       <label style={labelStyle}>{rotulo}</label>
-      <input type="number" min={0} step={0.01} style={inputStyle} value={despesas[chave]} disabled={desabilitado}
+      <CampoDecimal min={0} step={0.01} style={inputStyle} value={despesas[chave]} disabled={desabilitado}
         placeholder="0,00" onChange={e => onMudar({ [chave]: e.target.value })} />
     </div>
   );
@@ -227,7 +229,7 @@ export function TabelaItens({
                 <td style={celula}>{produto?.unidadeMedida?.sigla || '—'}</td>
                 <td style={celula}>{item.quantidade}</td>
                 <td style={celula}>{fmt(Number(item.valorUnitario))}</td>
-                <td style={celula}>{c.descontoPercentual.toFixed(2)}%</td>
+                <td style={celula}>{num2(c.descontoPercentual)}%</td>
                 <td style={celula}>{fmt(c.descontoUnitario)}</td>
                 <td style={{ ...celula, fontWeight: 600 }}>{fmt(c.valorUnitarioLiquido)}</td>
                 <td style={celula} title={`Qtd. ${item.quantidade} x ${fmt(c.descontoUnitario)}`}>{fmt(c.descontoValor)}</td>

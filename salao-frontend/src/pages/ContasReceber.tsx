@@ -6,6 +6,9 @@ import BaixaContaModal from '../components/BaixaContaModal';
 import { th, td, inputStyle, labelStyle, card, modalOverlay, modalBox, btnPrimary, btnCancel, btnEdit, btnDelete, btnNew, pageTitle, pageSubtitle, erroBanner } from '../styles/theme';
 import CampoData from '../components/CampoData';
 import { dataBR } from '../utils/itensCompra';
+import CampoDecimal from '../components/CampoDecimal';
+import { ConsultaCliente } from '../components/ConsultaPessoas';
+import { num2 } from '../utils/itensCompra';
 
 const API = 'http://localhost:8080/api';
 
@@ -39,10 +42,9 @@ const aBtn = (bg: string, color: string, border?: string): CSSProperties => ({
   fontFamily: 'Lato, sans-serif', marginRight: 4,
 });
 
-interface ClienteOpt { id: number; nome: string; }
 interface ParcelaOpt  { id: number; numeroParcela: number; diasVencimento: number; condicaoPagamento?: { id: number; condicao: string }; }
 
-const brl = (v?: number) => `R$ ${Number(v ?? 0).toFixed(2)}`;
+const brl = (v?: number) => `R$ ${num2(Number(v ?? 0))}`;
 const sub: CSSProperties = { display: 'block', fontSize: 11, color: '#8B6E63', fontWeight: 400, marginTop: 2 };
 
 export default function ContasReceber() {
@@ -50,11 +52,12 @@ export default function ContasReceber() {
   const [modal,    setModal]    = useState(false);
   const [form,     setForm]     = useState<FormLocal>(EMPTY);
   const [erro,     setErro]     = useState('');
-  const [clientes, setClientes] = useState<ClienteOpt[]>([]);
   const [parcelas, setParcelas] = useState<ParcelaOpt[]>([]);
   const [modoVer,  setModoVer]  = useState(false);
   const [contaVer, setContaVer] = useState<ContaReceber | null>(null);
   const [baixa,    setBaixa]    = useState<ContaReceber | null>(null);
+  // Tipo da conta: PRODUTO (Nota de Saída) ou SERVICO (Nota de Serviço)
+  const [filtroTipo, setFiltroTipo] = useState<'' | 'PRODUTO' | 'SERVICO'>('');
 
   useEffect(() => { carregar(); }, []);
 
@@ -65,11 +68,7 @@ export default function ContasReceber() {
 
   const carregarOpcoes = async () => {
     try {
-      const [c, p] = await Promise.all([
-        axios.get<ClienteOpt[]>(`${API}/clientes`),
-        axios.get<ParcelaOpt[]>(`${API}/parcelas`),
-      ]);
-      setClientes(c.data);
+      const p = await axios.get<ParcelaOpt[]>(`${API}/parcelas`);
       setParcelas(p.data);
     } catch (e) { console.error('Erro ao carregar opções:', e); }
   };
@@ -121,6 +120,8 @@ export default function ContasReceber() {
     catch (e: any) { alert(e?.response?.data?.mensagem || e?.response?.data?.message || 'Erro ao excluir.'); }
   };
 
+  const filtrada = lista.filter(c => !filtroTipo || c.tipoNota === filtroTipo);
+
   return (
     <div style={{ padding: 32, width: '100%', maxWidth: '100%', boxSizing: 'border-box' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 32 }}>
@@ -131,23 +132,41 @@ export default function ContasReceber() {
         <button onClick={abrirNovo} style={btnNew}>+ Nova Conta a Receber</button>
       </div>
 
+      <div style={{ display: 'flex', gap: 12, alignItems: 'center', marginBottom: 16 }}>
+        <label style={{ ...labelStyle, marginBottom: 0 }}>Tipo</label>
+        <select style={{ ...inputStyle, width: 220, cursor: 'pointer' }} value={filtroTipo}
+          onChange={e => setFiltroTipo(e.target.value as '' | 'PRODUTO' | 'SERVICO')}>
+          <option value="">Todos os tipos</option>
+          <option value="PRODUTO">Produto (Nota de Saída)</option>
+          <option value="SERVICO">Serviço (Nota de Serviço)</option>
+        </select>
+        <span style={{ marginLeft: 'auto', fontSize: 12, color: '#8B6E63' }}>{filtrada.length} conta(s)</span>
+      </div>
+
       <div style={{ ...card, overflow: 'auto' }}>
         <table className="salon-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
           <thead>
             <tr style={{ backgroundColor: '#FDF0E8' }}>
-              {['ID', 'Descrição', 'Cliente', 'Valor (R$)', 'Vencimento', 'Recebido (R$)', 'Situação'].map(h => (
+              {['ID', 'Descrição', 'Tipo', 'Cliente', 'Valor (R$)', 'Vencimento', 'Recebido (R$)', 'Situação'].map(h => (
                 <th key={h} style={th}>{h}</th>
               ))}
               <th style={{ ...th, minWidth: 200 }}>Ações</th>
             </tr>
           </thead>
           <tbody>
-            {lista.map(conta => {
+            {filtrada.map(conta => {
               const sc = sitCfg[conta.situacao] ?? sitCfg.ABERTA;
               return (
                 <tr key={conta.id} style={{ borderTop: '1px solid #F0E6DC' }}>
                   <td style={{ ...td, color: '#8B6E63' }}>{conta.id}</td>
                   <td style={{ ...td, fontWeight: 500 }}>{conta.descricao}</td>
+                  <td style={td}>
+                    {conta.tipoNota
+                      ? <span style={{ backgroundColor: conta.tipoNota === 'PRODUTO' ? '#E8F0FB' : '#F3E8FB', color: conta.tipoNota === 'PRODUTO' ? '#1D4E89' : '#6B2D89', padding: '3px 10px', borderRadius: 12, fontSize: 12, fontWeight: 600 }}>
+                          {conta.tipoNota === 'PRODUTO' ? 'Produto' : 'Serviço'}
+                        </span>
+                      : '—'}
+                  </td>
                   <td style={td}>{conta.cliente?.nome || '—'}</td>
                   <td style={{ ...td, color: '#C97B6B', fontWeight: 600 }}>
                     {brl(conta.valor)}
@@ -171,12 +190,12 @@ export default function ContasReceber() {
                     {conta.situacao === 'ABERTA' && (<>
                       <button style={aBtn('#D4EDDA', '#2D6A4F')} onClick={() => setBaixa(conta)}>Receber</button>
                       <button style={aBtn('#F8D7DA', '#721C24')} onClick={() => handleCancelar(conta.id)}>Cancelar</button>
-                      <button style={{ ...btnEdit, marginRight: 0 }} onClick={() => abrirEditar(conta)}>Editar</button>
+                      {!conta.nota && <button style={{ ...btnEdit, marginRight: 0 }} onClick={() => abrirEditar(conta)}>Editar</button>}
                     </>)}
                     {conta.situacao === 'RECEBIDA' && (
                       <button style={aBtn('#FDF0E8', '#8B6E63')} onClick={() => abrirEditar(conta, true)}>Ver</button>
                     )}
-                    {conta.situacao === 'CANCELADA' && (
+                    {conta.situacao === 'CANCELADA' && !conta.nota && (
                       <button style={btnDelete} onClick={() => handleDeletar(conta.id)}>Excluir</button>
                     )}
                   </td>
@@ -185,7 +204,7 @@ export default function ContasReceber() {
             })}
           </tbody>
         </table>
-        {lista.length === 0 && (
+        {filtrada.length === 0 && (
           <div style={{ padding: 48, textAlign: 'center', color: '#8B6E63' }}>
             <p style={{ fontFamily: 'Playfair Display, serif', fontSize: 18 }}>Nenhuma conta a receber cadastrada</p>
           </div>
@@ -210,7 +229,7 @@ export default function ContasReceber() {
               </div>
               <div style={{ gridColumn: 'span 4' }}>
                 <label style={labelStyle}>Valor (R$) *</label>
-                <input type="number" min={0} step={0.01} style={inputStyle} placeholder="0,00" value={form.valor} onChange={e => setForm({ ...form, valor: e.target.value })} disabled={modoVer} />
+                <CampoDecimal min={0} step={0.01} style={inputStyle} placeholder="0,00" value={form.valor} onChange={e => setForm({ ...form, valor: e.target.value })} disabled={modoVer} />
               </div>
               <div style={{ gridColumn: 'span 4' }}>
                 <label style={labelStyle}>Data de Vencimento *</label>
@@ -218,10 +237,7 @@ export default function ContasReceber() {
               </div>
               <div style={{ gridColumn: 'span 4' }}>
                 <label style={labelStyle}>Cliente *</label>
-                <select style={sel} value={form.clienteId || ''} onChange={e => setForm({ ...form, clienteId: e.target.value ? Number(e.target.value) : null })} disabled={modoVer}>
-                  <option value="">Selecione o cliente</option>
-                  {clientes.map(c => <option key={c.id} value={c.id}>{c.nome}</option>)}
-                </select>
+                <ConsultaCliente value={form.clienteId} disabled={modoVer} onChange={id => setForm(f => ({ ...f, clienteId: id }))} />
               </div>
               <div style={{ gridColumn: 'span 6' }}>
                 <label style={labelStyle}>Parcela</label>

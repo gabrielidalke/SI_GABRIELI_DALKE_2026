@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Calendar } from 'lucide-react';
 import { agendamentoService, type Agendamento, type AgendamentoRequest } from '../../services/agendamentoService';
-import { clienteService, type Cliente } from '../../services/clienteService';
-import { funcionarioService, type Funcionario } from '../../services/funcionarioService';
+import { ConsultaCliente, ConsultaFuncionario } from '../../components/ConsultaPessoas';
 import { servicoService, type Servico } from '../../services/servicoService';
 import { notaFiscalServicoService } from '../../services/notaFiscalServicoService';
 import { inputStyle, labelStyle, modalOverlay, btnPrimary, btnCancel, erroBanner } from '../../styles/theme';
 import CampoData from '../../components/CampoData';
+import { num2 } from '../../utils/itensCompra';
 
 const statusCfg: Record<string, { label: string; bg: string; color: string }> = {
   AGENDADO:   { label: 'Agendado',   bg: '#D1ECF1', color: '#0C5460' },
@@ -28,8 +28,6 @@ const aBtn = (bg: string, color: string, border?: string) => ({
 export default function AgendamentoPage() {
   const [data, setData] = useState(hoje());
   const [agendamentos, setAgendamentos] = useState<Agendamento[]>([]);
-  const [clientes, setClientes] = useState<Cliente[]>([]);
-  const [funcionarios, setFuncionarios] = useState<Funcionario[]>([]);
   const [servicos, setServicos] = useState<Servico[]>([]);
   const [modalAberto, setModalAberto] = useState(false);
   const [editandoId, setEditandoId] = useState<number | null>(null);
@@ -38,8 +36,8 @@ export default function AgendamentoPage() {
 
   const carregarOpcoes = async () => {
     try {
-      const [c, f, s] = await Promise.all([clienteService.listar(), funcionarioService.listar(), servicoService.listar()]);
-      setClientes(c.data); setFuncionarios(f.data); setServicos(s.data);
+      const s = await servicoService.listar();
+      setServicos(s.data);
     } catch (e) { console.error('Erro ao carregar opções:', e); }
   };
 
@@ -64,7 +62,7 @@ export default function AgendamentoPage() {
     setForm(p => ({ ...p, servicoIds: p.servicoIds.includes(id) ? p.servicoIds.filter(s => s !== id) : [...p.servicoIds, id] }));
 
   const valorPreview = () =>
-    servicos.filter(s => s.id && form.servicoIds.includes(s.id)).reduce((a, s) => a + Number(s.preco), 0).toFixed(2);
+    servicos.filter(s => s.id && form.servicoIds.includes(s.id)).reduce((a, s) => a + Number(s.preco), 0);
 
   const salvar = async () => {
     setErro('');
@@ -146,7 +144,7 @@ export default function AgendamentoPage() {
                 </div>
                 <div style={{ fontSize: 12, color: '#8B6E63', marginTop: 3 }}>
                   {ag.funcionario?.nome} ·{' '}
-                  <span style={{ color: '#C97B6B', fontWeight: 600 }}>R$ {Number(ag.valorTotal).toFixed(2)}</span>
+                  <span style={{ color: '#C97B6B', fontWeight: 600 }}>R$ {num2(Number(ag.valorTotal))}</span>
                 </div>
               </div>
 
@@ -221,18 +219,12 @@ export default function AgendamentoPage() {
 
               <div>
                 <label style={labelStyle}>Cliente *</label>
-                <select style={{ ...inputStyle, cursor: 'pointer' }} value={form.clienteId || ''} onChange={e => setForm(p => ({ ...p, clienteId: Number(e.target.value) }))}>
-                  <option value="">Selecione o cliente</option>
-                  {clientes.map(c => <option key={c.id} value={c.id}>{c.nome}</option>)}
-                </select>
+                <ConsultaCliente value={form.clienteId || null} semLimpar onChange={id => setForm(p => ({ ...p, clienteId: id ?? 0 }))} />
               </div>
 
               <div>
                 <label style={labelStyle}>Funcionário *</label>
-                <select style={{ ...inputStyle, cursor: 'pointer' }} value={form.funcionarioId || ''} onChange={e => setForm(p => ({ ...p, funcionarioId: Number(e.target.value) }))}>
-                  <option value="">Selecione o funcionário</option>
-                  {funcionarios.map(f => <option key={f.id} value={f.id}>{f.nome}</option>)}
-                </select>
+                <ConsultaFuncionario value={form.funcionarioId || null} semLimpar onChange={id => setForm(p => ({ ...p, funcionarioId: id ?? 0 }))} />
               </div>
 
               <div>
@@ -243,7 +235,7 @@ export default function AgendamentoPage() {
                       <input type="checkbox" checked={s.id ? form.servicoIds.includes(s.id) : false} onChange={() => s.id && toggleServico(s.id)} style={{ accentColor: '#C97B6B', width: 16, height: 16 }} />
                       <span style={{ flex: 1, fontSize: 14, color: '#3D2B1F' }}>{s.nome}</span>
                       <span style={{ fontSize: 12, color: '#8B6E63' }}>{s.duracaoMin}min</span>
-                      <span style={{ fontSize: 13, fontWeight: 600, color: '#C97B6B' }}>R$ {Number(s.preco).toFixed(2)}</span>
+                      <span style={{ fontSize: 13, fontWeight: 600, color: '#C97B6B' }}>R$ {num2(Number(s.preco))}</span>
                     </label>
                   ))}
                   {servicos.length === 0 && <p style={{ fontSize: 13, color: '#8B6E63', padding: '8px 0' }}>Nenhum serviço cadastrado</p>}
@@ -252,7 +244,7 @@ export default function AgendamentoPage() {
 
               <div style={{ backgroundColor: '#FDF0E8', borderRadius: 10, padding: '14px 18px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <span style={{ fontSize: 12, color: '#8B6E63', fontWeight: 700, letterSpacing: 0.5, textTransform: 'uppercase' }}>Valor Total</span>
-                <span style={{ fontSize: 22, fontWeight: 700, color: '#C97B6B', fontFamily: 'Playfair Display, serif' }}>R$ {valorPreview()}</span>
+                <span style={{ fontSize: 22, fontWeight: 700, color: '#C97B6B', fontFamily: 'Playfair Display, serif' }}>R$ {num2(valorPreview())}</span>
               </div>
 
               <div>

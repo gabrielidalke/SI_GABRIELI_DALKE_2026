@@ -44,7 +44,7 @@ class NotaEntradaFluxoTest {
     @Autowired JdbcTemplate jdbc;
 
     private final LocalDate hoje = LocalDate.now();
-    private long fornA, fornB, shampoo, condicionador, escova, condicao3060, classMercadoria, classConsumo;
+    private long fornA, fornB, shampoo, condicionador, escova, condicao3060, condicaoAVista, classMercadoria, classConsumo;
 
     @BeforeEach
     void preparaBancoDescartavel() {
@@ -67,6 +67,8 @@ class NotaEntradaFluxoTest {
         condicao3060 = id("insert into condicoes_pagamento(condicao, multa, juro, desconto) values ('30/60 Boleto', 2, 1, 0) returning id");
         jdbc.update("insert into parcelas(numero_parcela, dias_vencimento, percentual, forma_pagamento_id, condicao_pagamento_id) values (1, 30, 50, ?, ?)", boleto, condicao3060);
         jdbc.update("insert into parcelas(numero_parcela, dias_vencimento, percentual, forma_pagamento_id, condicao_pagamento_id) values (2, 60, 50, ?, ?)", boleto, condicao3060);
+        condicaoAVista = id("insert into condicoes_pagamento(condicao) values ('À vista') returning id");
+        jdbc.update("insert into parcelas(numero_parcela, dias_vencimento, percentual, forma_pagamento_id, condicao_pagamento_id) values (1, 0, 100, ?, ?)", boleto, condicaoAVista);
 
         List<Long> classes = jdbc.queryForList("select id from classificacoes_conta order by id limit 2", Long.class);
         classMercadoria = classes.get(0);
@@ -146,7 +148,7 @@ class NotaEntradaFluxoTest {
 
         enviarPost("/api/notas-entrada", nota(7, fornA, hoje, ",\"tipoFrete\":\"XYZ\"", itens))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.mensagem").value("Tipo de frete deve ser CIF ou FOB"));
+                .andExpect(jsonPath("$.mensagem").value("Tipo de frete deve ser CIF, FOB ou Outros"));
 
         enviarPost("/api/notas-entrada", nota(8, fornA, hoje, "", itens, itens))
                 .andExpect(status().isBadRequest())
@@ -200,14 +202,11 @@ class NotaEntradaFluxoTest {
     // ------------------------------------------------------------------ confirmação
 
     @Test
-    void confirmarSemProdutosEhBloqueado() throws Exception {
-        enviarPost("/api/notas-entrada", nota(1001, fornA, hoje, "")).andExpect(status().isCreated());
-
-        enviarPost(url(1001, fornA) + "/confirmar", "")
+    void notaSemProdutoNaoEhSalva() throws Exception {
+        enviarPost("/api/notas-entrada", nota(1001, fornA, hoje, ""))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.mensagem").value("A nota não pode ser confirmada porque não possui produtos."));
-
-        assertThat(situacao(1001, fornA)).isEqualTo("PENDENTE");
+                .andExpect(jsonPath("$.mensagem").value("Adicione ao menos um item."));
+        assertThat(count("notas_entrada")).isZero();
     }
 
     @Test
@@ -356,7 +355,17 @@ class NotaEntradaFluxoTest {
     }
 
     @Test
-    void confirmarSemCondicaoGeraUmaContaNaDataDeEmissao() throws Exception {
+    void confirmarExigeCondicaoEAVistaVenceNaEmissao() throws Exception {
+        // sem condição de pagamento a nota não pode ser conferida (e nada é gravado)
+        enviarPost("/api/notas-entrada", nota(1002, fornA, hoje.minusDays(5), ",\"condicaoPagamentoId\":null",
+                item(shampoo, classMercadoria, "2", "50", "0"))).andExpect(status().isCreated());
+        enviarPost(url(1002, fornA) + "/confirmar", "")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.mensagem").value("A nota de entrada não possui uma condição de pagamento."));
+        assertThat(count("contas_pagar")).isZero();
+        assertThat(qtdEstoque(shampoo)).isZero();
+
+        // à vista: uma conta vencendo na emissão
         enviarPost("/api/notas-entrada", nota(1001, fornA, hoje.minusDays(5), "",
                 item(shampoo, classMercadoria, "2", "50", "0"))).andExpect(status().isCreated());
         enviarPost(url(1001, fornA) + "/confirmar", "").andExpect(status().isOk());
@@ -521,32 +530,25 @@ class NotaEntradaFluxoTest {
                 .andExpect(status().isCreated());
         String pedidoLink = ",\"pedidoNumero\":1001,\"pedidoSerie\":1,\"pedidoModelo\":1";
         String dataPedidoBR = hoje.minusDays(3).format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+        String umShampoo = item(shampoo, classMercadoria, "1", "20", "0");
 
         // nota emitida antes do pedido: bloqueia (criar)
-        enviarPost("/api/notas-entrada", nota(2001, fornA, hoje.minusDays(4), pedidoLink,
-                item(shampoo, classMercadoria, "1", "20", "0")))
+        enviarPost("/api/notas-entrada", nota(2001, fornA, hoje.minusDays(4), pedidoLink, umShampoo))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.mensagem").value(
                         "Data de emissão não pode ser anterior à data do Pedido de Compra (" + dataPedidoBR + ")."));
         assertThat(count("notas_entrada")).isZero();
 
-        // no mesmo dia do pedido é permitido (sem produtos, para o pedido continuar editável)
-        enviarPost("/api/notas-entrada", nota(2001, fornA, hoje.minusDays(3), pedidoLink)).andExpect(status().isCreated());
+        // no mesmo dia do pedido é permitido
+        enviarPost("/api/notas-entrada", nota(2001, fornA, hoje.minusDays(3), pedidoLink, umShampoo)).andExpect(status().isCreated());
 
         // editar a nota para antes do pedido também bloqueia
-        enviarPut(url(2001, fornA), nota(2001, fornA, hoje.minusDays(5), pedidoLink))
+        enviarPut(url(2001, fornA), nota(2001, fornA, hoje.minusDays(5), pedidoLink, umShampoo))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.mensagem").value(containsString("anterior à data do Pedido de Compra")));
 
-        // e o pedido não pode passar a ter data depois da emissão da nota vinculada
-        enviarPut("/api/pedidos-compra/1/1/1001/" + fornA, pedido(1001, fornA,
-                "{\"produtoId\":" + shampoo + ",\"quantidade\":10,\"valorUnitario\":20}"))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.mensagem").value(containsString("posterior à emissão da nota de entrada vinculada")));
-
         // sem pedido vinculado, a regra não se aplica
-        enviarPost("/api/notas-entrada", nota(2002, fornA, hoje.minusDays(10), "",
-                item(shampoo, classMercadoria, "1", "20", "0"))).andExpect(status().isCreated());
+        enviarPost("/api/notas-entrada", nota(2002, fornA, hoje.minusDays(10), "", umShampoo)).andExpect(status().isCreated());
     }
 
     // ------------------------------------------------------------------ pedido completo e parcelas
@@ -667,9 +669,11 @@ class NotaEntradaFluxoTest {
         return "/api/notas-entrada/55/1/" + numero + "/" + fornecedorId;
     }
 
+    // sem condição informada nos extras, a nota usa a condição "À vista" (a confirmação exige condição)
     private String nota(int numero, long fornecedorId, LocalDate emissao, String extras, String... itens) {
+        String condicao = extras.contains("condicaoPagamentoId") ? "" : ",\"condicaoPagamentoId\":" + condicaoAVista;
         return "{\"modelo\":55,\"serie\":1,\"numero\":" + numero + ",\"fornecedorId\":" + fornecedorId
-                + ",\"dataEmissao\":\"" + emissao + "\"" + extras + ",\"itens\":[" + String.join(",", itens) + "]}";
+                + ",\"dataEmissao\":\"" + emissao + "\"" + condicao + extras + ",\"itens\":[" + String.join(",", itens) + "]}";
     }
 
     private String item(long produtoId, long classificacaoId, String quantidade, String valorUnitario, String desconto) {

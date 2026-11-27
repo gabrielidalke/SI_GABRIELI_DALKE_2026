@@ -21,6 +21,10 @@ export interface ContaReceber {
   valorMulta: number;
   valorJuro: number;
   valorRecebido?: number;
+  // PRODUTO (Nota de Saida) ou SERVICO (Nota de Servico); null nas contas lancadas a mao
+  tipoNota?: 'PRODUTO' | 'SERVICO' | null;
+  nota?: { modelo: string; serie: string; numero: string; numeroParcela: number; totalParcelas: number } | null;
+  formaPagamento?: { id: number; formaPagamento: string } | null;
 }
 
 export interface ContaReceberRequest {

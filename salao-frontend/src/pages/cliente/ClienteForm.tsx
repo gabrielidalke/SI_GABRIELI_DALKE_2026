@@ -8,6 +8,8 @@ import CidadeAutocomplete from '../../components/CidadeAutocomplete';
 import TipoPessoaToggle from '../../components/TipoPessoaToggle';
 import CampoCondicaoPagamento from '../../components/CampoCondicaoPagamento';
 import CampoData from '../../components/CampoData';
+import { useAlteracoesPendentes } from '../../utils/alteracoesPendentes';
+import CampoDecimal from '../../components/CampoDecimal';
 
 const sel: CSSProperties = { ...inputStyle, cursor: 'pointer' };
 const g12: CSSProperties = { display: 'grid', gridTemplateColumns: 'repeat(12, 1fr)', gap: 16, marginBottom: 24 };
@@ -33,9 +35,17 @@ const ToggleYN = ({ value, onChange }: { value: boolean; onChange: (v: boolean) 
   </div>
 );
 
-export default function ClienteForm() {
-  const { id } = useParams();
+interface Props {
+  embutido?: boolean;                  // aberto dentro de outra tela (ex.: Nota de Saída)
+  onSalvo?: (c: Cliente) => void;      // devolve o cliente criado para já ficar selecionado
+  onCancelar?: () => void;
+}
+
+export default function ClienteForm({ embutido = false, onSalvo, onCancelar }: Props) {
+  const { id: idRota } = useParams();
+  const id = embutido ? undefined : idRota;
   const navigate = useNavigate();
+  const { sair, monitorar } = useAlteracoesPendentes(); // "Descartar alterações?" ao sair com algo alterado
   const [form, setForm] = useState<Cliente>({ nome: '', ativo: true, tipoPessoa: 'FISICA' });
   const [limiteCredito, setLimiteCredito] = useState(''); // texto enquanto digita (o ponto decimal não pode sumir)  const [erro, setErro] = useState('');
   const topoRef = useRef<HTMLDivElement>(null);
@@ -86,7 +96,10 @@ export default function ClienteForm() {
     };
     try {
       if (id) await clienteService.atualizar(Number(id), payload as any);
-      else await clienteService.salvar(payload as any);
+      else {
+        const r = await clienteService.salvar(payload as any);
+        if (embutido) { onSalvo?.(r.data); return; }
+      }
       navigate('/clientes');
     } catch (e: any) {
       mostrarErro(e?.response?.data?.mensagem || e?.response?.data?.message || 'Erro ao salvar.');
@@ -94,7 +107,7 @@ export default function ClienteForm() {
   };
 
   return (
-    <div ref={topoRef} style={{ padding: 32, width: '100%', maxWidth: '100%', boxSizing: 'border-box' }}>
+    <div {...monitorar} ref={topoRef} style={{ padding: 32, width: '100%', maxWidth: '100%', boxSizing: 'border-box' }}>
       <div style={{ marginBottom: 32 }}>
         <h2 style={pageTitle}>{id ? 'Editar' : 'Novo'} Cliente</h2>
         <p style={pageSubtitle}>{id ? 'Atualize os dados do cliente' : 'Preencha os dados do novo cliente'}</p>
@@ -227,7 +240,7 @@ export default function ClienteForm() {
           </div>
           <div style={{ gridColumn: 'span 3' }}>
             <label style={labelStyle}>Limite de Crédito (R$)</label>
-            <input type="number" min={0} step={0.01} style={inputStyle} placeholder="0,00" value={limiteCredito}
+            <CampoDecimal min={0} step={0.01} style={inputStyle} placeholder="0,00" value={limiteCredito}
               onChange={e => { setLimiteCredito(e.target.value); setErro(''); }} />
           </div>
         </div>
@@ -249,6 +262,12 @@ export default function ClienteForm() {
         >
           Salvar Cliente
         </button>
+        {embutido && (
+          <button type="button" onClick={() => sair(onCancelar)}
+            style={{ marginTop: 10, background: 'none', border: '1px solid #C97B6B', color: '#C97B6B', borderRadius: 8, padding: 12, width: '100%', cursor: 'pointer', fontSize: 14, fontWeight: 600 }}>
+            Cancelar
+          </button>
+        )}
       </div>
     </div>
   );

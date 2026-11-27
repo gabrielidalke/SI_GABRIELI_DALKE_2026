@@ -2,18 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import type { Produto } from '../services/produtoService';
 import { produtoService } from '../services/produtoService';
-import type { Marca } from '../services/marcaService';
-import { marcaService } from '../services/marcaService';
-import type { UnidadeMedida } from '../services/unidadeMedidaService';
-import { unidadeMedidaService } from '../services/unidadeMedidaService';
-import type { Categoria } from '../services/categoriaService';
-import { categoriaService } from '../services/categoriaService';
-import type { NcmSh } from '../services/ncmShService';
-import { ncmShService } from '../services/ncmShService';
+import { ConsultaCategoria, ConsultaMarca, ConsultaNcm, ConsultaUnidade } from '../components/Consultas';
 import { inputStyle, labelStyle, card, badge, btnNew, btnEdit, btnDelete, pageTitle, pageSubtitle, th, td } from '../styles/theme';
+import { useAlteracoesPendentes } from '../utils/alteracoesPendentes';
+import CampoDecimal from '../components/CampoDecimal';
 
 const g12: CSSProperties = { display: 'grid', gridTemplateColumns: 'repeat(12, 1fr)', gap: 16, marginBottom: 20 };
-const sel: CSSProperties = { ...inputStyle, cursor: 'pointer' };
 
 const ToggleYN = ({ value, onChange }: { value: boolean; onChange: (v: boolean) => void }) => (
   <div style={{ display: 'flex', borderRadius: 8, overflow: 'hidden', border: '1px solid #E8D5CC', width: 'fit-content', marginTop: 2 }}>
@@ -51,29 +45,14 @@ export default function Produtos() {
   const [form, setForm] = useState<FormState>(EMPTY);
   const [editId, setEditId] = useState<number | null>(null);
   const [lista, setLista] = useState<Produto[]>([]);
-  const [marcas, setMarcas] = useState<Marca[]>([]);
-  const [unidades, setUnidades] = useState<UnidadeMedida[]>([]);
-  const [categorias, setCategorias] = useState<Categoria[]>([]);
-  const [ncmShs, setNcmShs] = useState<NcmSh[]>([]);
   const [busca, setBusca] = useState('');
   const [termoBusca, setTermoBusca] = useState('');
   const [erro, setErro] = useState('');
   const formRef = useRef<HTMLDivElement>(null);
+  const { monitorar, limpar } = useAlteracoesPendentes(); // "Descartar alterações?" ao sair com algo alterado
 
   useEffect(() => {
-    Promise.all([
-      produtoService.listar(),
-      marcaService.listar(),
-      unidadeMedidaService.listar(),
-      categoriaService.listar(),
-      ncmShService.listar(),
-    ]).then(([pRes, mRes, uRes, cRes, nRes]) => {
-      setLista(pRes.data);
-      setMarcas(mRes.data);
-      setUnidades(uRes.data);
-      setCategorias(cRes.data);
-      setNcmShs(nRes.data);
-    }).catch(() => {});
+    produtoService.listar().then(r => setLista(r.data)).catch(() => {});
   }, []);
 
   const carregar = async () => {
@@ -111,6 +90,8 @@ export default function Produtos() {
 
   const salvar = async () => {
     if (!form.nome.trim()) { setErro('Nome do produto é obrigatório.'); return; }
+    if (!form.categoriaId) { setErro('Categoria é obrigatória.'); return; }
+    if (!form.marcaId) { setErro('Marca é obrigatória.'); return; }
     if (form.precoVenda === '' || Number(form.precoVenda) <= 0) { setErro('Valor de venda é obrigatório.'); return; }
     if (Number(form.pesoLiquido || 0) > Number(form.pesoBruto || 0)) { setErro('Peso líquido não pode ser maior que o peso bruto.'); return; }
     setErro('');
@@ -135,6 +116,7 @@ export default function Produtos() {
       else await produtoService.salvar(dto);
       setEditId(null);
       setForm(EMPTY);
+      limpar();
       await carregar();
     } catch (e: any) {
       setErro(e?.response?.data?.mensagem || e?.response?.data?.message || 'Erro ao salvar.');
@@ -160,7 +142,7 @@ export default function Produtos() {
         <p style={pageSubtitle}>Gerencie o catálogo de produtos do salão</p>
       </div>
 
-      <div ref={formRef} style={{ ...card, padding: 32, marginBottom: 32 }}>
+      <div ref={formRef} {...monitorar} style={{ ...card, padding: 32, marginBottom: 32 }}>
         {erro && (
           <p style={{ color: '#721C24', backgroundColor: '#F8D7DA', padding: '10px 14px', borderRadius: 8, fontSize: 13, marginBottom: 16, marginTop: 0 }}>
             {erro}
@@ -169,7 +151,7 @@ export default function Produtos() {
 
         {/* Linha 1: Código, Produto, Categoria, Ativo */}
         <div style={g12}>
-          <div style={{ gridColumn: 'span 3' }}>
+          <div style={{ gridColumn: 'span 2' }}>
             <label style={labelStyle}>Código</label>
             <input
               style={{ ...inputStyle, backgroundColor: '#F5F0ED', color: '#8B6E63' }}
@@ -177,7 +159,7 @@ export default function Produtos() {
               disabled
             />
           </div>
-          <div style={{ gridColumn: 'span 5' }}>
+          <div style={{ gridColumn: 'span 4' }}>
             <label style={labelStyle}>Produto *</label>
             <input
               style={inputStyle}
@@ -186,18 +168,11 @@ export default function Produtos() {
               onChange={e => setForm({ ...form, nome: e.target.value })}
             />
           </div>
-          <div style={{ gridColumn: 'span 3' }}>
-            <label style={labelStyle}>Categoria</label>
-            <select
-              style={sel}
-              value={form.categoriaId || ''}
-              onChange={e => setForm({ ...form, categoriaId: e.target.value ? Number(e.target.value) : null })}
-            >
-              <option value="">Selecione</option>
-              {categorias.map(c => <option key={c.id} value={c.id}>{c.nome}</option>)}
-            </select>
+          <div style={{ gridColumn: 'span 4' }}>
+            <label style={labelStyle}>Categoria *</label>
+            <ConsultaCategoria value={form.categoriaId} onChange={id => setForm(f => ({ ...f, categoriaId: id }))} />
           </div>
-          <div style={{ gridColumn: 'span 1' }}>
+          <div style={{ gridColumn: 'span 2' }}>
             <label style={labelStyle}>Ativo</label>
             <ToggleYN value={form.ativo} onChange={v => setForm({ ...form, ativo: v })} />
           </div>
@@ -206,37 +181,16 @@ export default function Produtos() {
         {/* Linha 2: Marca, Unidade de Medida, NCM/SH */}
         <div style={g12}>
           <div style={{ gridColumn: 'span 4' }}>
-            <label style={labelStyle}>Marca</label>
-            <select
-              style={sel}
-              value={form.marcaId || ''}
-              onChange={e => setForm({ ...form, marcaId: e.target.value ? Number(e.target.value) : null })}
-            >
-              <option value="">Selecione</option>
-              {marcas.map(m => <option key={m.id} value={m.id}>{m.marca}</option>)}
-            </select>
+            <label style={labelStyle}>Marca *</label>
+            <ConsultaMarca value={form.marcaId} onChange={id => setForm(f => ({ ...f, marcaId: id }))} />
           </div>
           <div style={{ gridColumn: 'span 4' }}>
             <label style={labelStyle}>Unidade de Medida</label>
-            <select
-              style={sel}
-              value={form.unidadeMedidaId || ''}
-              onChange={e => setForm({ ...form, unidadeMedidaId: e.target.value ? Number(e.target.value) : null })}
-            >
-              <option value="">Selecione</option>
-              {unidades.map(u => <option key={u.id} value={u.id}>{u.unidadeMedida} ({u.sigla})</option>)}
-            </select>
+            <ConsultaUnidade value={form.unidadeMedidaId} onChange={id => setForm(f => ({ ...f, unidadeMedidaId: id }))} />
           </div>
           <div style={{ gridColumn: 'span 4' }}>
             <label style={labelStyle}>NCM / SH</label>
-            <select
-              style={sel}
-              value={form.ncmShId || ''}
-              onChange={e => setForm({ ...form, ncmShId: e.target.value ? Number(e.target.value) : null })}
-            >
-              <option value="">Selecione</option>
-              {ncmShs.map(n => <option key={n.id} value={n.id}>{n.codigo}{n.descricao ? ` — ${n.descricao}` : ''}</option>)}
-            </select>
+            <ConsultaNcm value={form.ncmShId} onChange={id => setForm(f => ({ ...f, ncmShId: id }))} />
           </div>
         </div>
 
@@ -244,20 +198,18 @@ export default function Produtos() {
         <div style={g12}>
           <div style={{ gridColumn: 'span 3' }}>
             <label style={labelStyle}>Valor Venda (R$) *</label>
-            <input
-              type="number"
+            <CampoDecimal
               style={inputStyle}
-              placeholder="Ex: 45.90"
+              placeholder="Ex: 45,90"
               value={form.precoVenda}
               onChange={e => setForm({ ...form, precoVenda: e.target.value })}
             />
           </div>
           <div style={{ gridColumn: 'span 3' }}>
             <label style={labelStyle}>Preço de Custo (R$)</label>
-            <input
-              type="number"
+            <CampoDecimal
               style={inputStyle}
-              placeholder="Ex: 20.00"
+              placeholder="Ex: 20,00"
               value={form.precoCusto}
               onChange={e => setForm({ ...form, precoCusto: e.target.value })}
             />
@@ -274,8 +226,7 @@ export default function Produtos() {
           </div>
           <div style={{ gridColumn: 'span 3' }}>
             <label style={labelStyle}>Desconto (%)</label>
-            <input
-              type="number"
+            <CampoDecimal
               style={inputStyle}
               placeholder="Ex: 5"
               value={form.desconto}
@@ -289,12 +240,12 @@ export default function Produtos() {
           </div>
           <div style={{ gridColumn: 'span 3' }}>
             <label style={labelStyle}>Peso Bruto (kg)</label>
-            <input type="number" min={0} step={0.001} style={inputStyle} placeholder="Ex: 0.350" value={form.pesoBruto}
+            <CampoDecimal min={0} step={0.001} style={inputStyle} placeholder="Ex: 0,350" value={form.pesoBruto}
               onChange={e => setForm({ ...form, pesoBruto: e.target.value })} />
           </div>
           <div style={{ gridColumn: 'span 3' }}>
             <label style={labelStyle}>Peso Líquido (kg)</label>
-            <input type="number" min={0} step={0.001} style={inputStyle} placeholder="Ex: 0.300" value={form.pesoLiquido}
+            <CampoDecimal min={0} step={0.001} style={inputStyle} placeholder="Ex: 0,300" value={form.pesoLiquido}
               onChange={e => setForm({ ...form, pesoLiquido: e.target.value })} />
           </div>
         </div>

@@ -41,7 +41,7 @@ class CadastrosPadraoTest {
     @Autowired MockMvc mvc;
     @Autowired JdbcTemplate jdbc;
 
-    private long cidade, estado, condicao;
+    private long cidade, estado, condicao, categoria, marca;
 
     @BeforeEach
     void preparaBancoDescartavel() {
@@ -50,13 +50,15 @@ class CadastrosPadraoTest {
                 truncate table contas_pagar, contas_receber, movimentacoes_estoque, notas_entrada_itens, notas_entrada,
                     pedidos_compra_itens, pedidos_compra, venda_itens, vendas, agendamento_servicos, agendamentos,
                     clientes, funcionarios, funcoes, fornecedores, transportadoras, produtos, ncm_sh,
-                    parcelas, condicoes_pagamento, formas_pagamento, cidades, estados, paises, logs_sistema
+                    parcelas, condicoes_pagamento, formas_pagamento, cidades, estados, paises, logs_sistema, categorias, marcas
                     restart identity cascade
                 """);
         long pais = id("insert into paises(nome, sigla) values ('Brasil', 'BR') returning id");
         estado = id("insert into estados(nome, uf, pais_id) values ('Paraná', 'PR', " + pais + ") returning id");
         cidade = id("insert into cidades(nome, estado_id) values ('Foz do Iguaçu', " + estado + ") returning id");
         condicao = id("insert into condicoes_pagamento(condicao) values ('À vista') returning id");
+        categoria = id("insert into categorias(nome) values ('Cabelos') returning id");
+        marca = id("insert into marcas(marca) values ('Loreal') returning id");
     }
 
     @Test
@@ -188,14 +190,33 @@ class CadastrosPadraoTest {
                 .andExpect(jsonPath("$.aliquotaIcms").value(18.0))
                 .andExpect(jsonPath("$.aliquotaIpi").value(7.5));
 
-        enviarPost("/api/produtos", "{\"nome\":\"Shampoo 300ml\",\"precoVenda\":35,\"pesoBruto\":0.35,\"pesoLiquido\":0.3,\"quantidadeMinima\":5}")
+        String catMarca = ",\"categoriaId\":" + categoria + ",\"marcaId\":" + marca;
+        enviarPost("/api/produtos", "{\"nome\":\"Sem categoria\",\"precoVenda\":10}")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.mensagem").value(containsString("Categoria é obrigatória")));
+        enviarPost("/api/produtos", "{\"nome\":\"Shampoo 300ml\",\"precoVenda\":35,\"pesoBruto\":0.35,\"pesoLiquido\":0.3,\"quantidadeMinima\":5" + catMarca + "}")
                 .andExpect(status().is2xxSuccessful())
                 .andExpect(jsonPath("$.pesoBruto").value(0.35))
                 .andExpect(jsonPath("$.pesoLiquido").value(0.3))
                 .andExpect(jsonPath("$.quantidadeMinima").value(5));
-        enviarPost("/api/produtos", "{\"nome\":\"Condicionador\",\"precoVenda\":40,\"pesoBruto\":0.2,\"pesoLiquido\":0.3}")
+        enviarPost("/api/produtos", "{\"nome\":\"Condicionador\",\"precoVenda\":40,\"pesoBruto\":0.2,\"pesoLiquido\":0.3" + catMarca + "}")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.mensagem").value("Peso líquido não pode ser maior que o peso bruto."));
+    }
+
+    @Test
+    void cadastrosFicamNosRegistros() throws Exception {
+        long nova = idDe(enviarPost("/api/marcas", "{\"marca\":\"Wella\"}").andExpect(status().is2xxSuccessful()));
+        enviarPost("/api/marcas", "{\"marca\":\"\"}").andExpect(status().isBadRequest()); // erro não vira registro
+        enviarDelete("/api/marcas/" + nova).andExpect(status().is2xxSuccessful());
+
+        mvc.perform(get("/api/logs"))
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].entidade").value("Marcas"))
+                .andExpect(jsonPath("$[0].acao").value("EXCLUIU"))
+                .andExpect(jsonPath("$[0].descricao").value("Excluiu Marcas (#" + nova + ")"))
+                .andExpect(jsonPath("$[1].acao").value("CRIOU"))
+                .andExpect(jsonPath("$[1].descricao").value("Criou Marcas: Wella (#" + nova + ")"));
     }
 
     // ------------------------------------------------------------------ auxiliares

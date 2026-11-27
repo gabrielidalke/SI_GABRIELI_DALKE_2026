@@ -1,20 +1,18 @@
 import { useEffect, useState } from 'react';
 import type { Estado, EstadoRequest } from '../services/estadoService';
 import { estadoService } from '../services/estadoService';
-import type { Pais } from '../services/paisService';
-import { paisService } from '../services/paisService';
+import { ConsultaPais } from '../components/Consultas';
 import { th, td, inputStyle, labelStyle, card, modalOverlay, modalBox, btnPrimary, btnCancel, btnEdit, btnDelete, badge, btnNew, pageTitle, pageSubtitle, erroBanner } from '../styles/theme';
 
 const EMPTY: EstadoRequest = { nome: '', uf: '', paisId: undefined, ativo: true };
 
 export default function Estados() {
   const [lista, setLista] = useState<Estado[]>([]);
-  const [paises, setPaises] = useState<Pais[]>([]);
   const [modal, setModal] = useState(false);
   const [form, setForm] = useState<EstadoRequest & { id?: number }>(EMPTY);
   const [erro, setErro] = useState('');
 
-  useEffect(() => { carregar(); paisService.listar().then(r => setPaises(r.data)); }, []);
+  useEffect(() => { carregar(); }, []);
 
   const carregar = async () => { const r = await estadoService.listar(); setLista(r.data); };
 
@@ -95,10 +93,7 @@ export default function Estados() {
                 </div>
                 <div>
                   <label style={labelStyle}>País *</label>
-                  <select style={{ ...inputStyle, cursor: 'pointer' }} value={form.paisId || ''} onChange={e => setForm({ ...form, paisId: e.target.value ? Number(e.target.value) : undefined })}>
-                    <option value="">Selecione</option>
-                    {paises.map(p => <option key={p.id} value={p.id}>{p.nome} ({p.sigla})</option>)}
-                  </select>
+                  <ConsultaPais value={form.paisId} onChange={id => setForm(f => ({ ...f, paisId: id ?? undefined }))} />
                 </div>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>

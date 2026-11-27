@@ -3,10 +3,12 @@ import { useNavigate, useParams } from 'react-router-dom';
 import type { Categoria } from '../../services/categoriaService';
 import { categoriaService } from '../../services/categoriaService';
 import { inputStyle, labelStyle, card, btnPrimary, btnCancel, pageTitle, pageSubtitle, erroBanner } from '../../styles/theme';
+import { useAlteracoesPendentes } from '../../utils/alteracoesPendentes';
 
 export default function CategoriaForm() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { sair, monitorar } = useAlteracoesPendentes(); // "Descartar alterações?" ao sair com algo alterado
   const [form, setForm] = useState<Categoria>({ nome: '', ativo: true });
   const [erro, setErro] = useState('');
 
@@ -26,7 +28,7 @@ export default function CategoriaForm() {
   };
 
   return (
-    <div style={{ padding: 32, width: '100%', maxWidth: '100%', boxSizing: 'border-box' }}>
+    <div {...monitorar} style={{ padding: 32, width: '100%', maxWidth: '100%', boxSizing: 'border-box' }}>
       <div style={{ marginBottom: 32 }}>
         <h2 style={pageTitle}>{id ? 'Editar' : 'Nova'} Categoria</h2>
         <p style={pageSubtitle}>{id ? 'Atualize os dados da categoria' : 'Preencha os dados da nova categoria'}</p>
@@ -43,7 +45,7 @@ export default function CategoriaForm() {
         </div>
         <div style={{ display: 'flex', gap: 12 }}>
           <button onClick={salvar} style={btnPrimary}>Salvar</button>
-          <button onClick={() => navigate('/categorias')} style={btnCancel}>Voltar</button>
+          <button onClick={() => sair(() => navigate('/categorias'))} style={btnCancel}>Voltar</button>
         </div>
       </div>
     </div>

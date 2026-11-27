@@ -6,6 +6,8 @@ import { vendaService, type Venda, type VendaRequest } from '../services/vendaSe
 import { th, td, inputStyle, labelStyle, card, modalOverlay, modalBox, btnPrimary, btnCancel, btnEdit, btnNew, pageTitle, pageSubtitle, erroBanner, sectionTitle } from '../styles/theme';
 import CampoData from '../components/CampoData';
 import { dataBR } from '../utils/itensCompra';
+import CampoDecimal from '../components/CampoDecimal';
+import { num2 } from '../utils/itensCompra';
 
 const API = 'http://localhost:8080/api';
 const g12: CSSProperties = { display: 'grid', gridTemplateColumns: 'repeat(12, 1fr)', gap: 16, marginBottom: 20 };
@@ -195,7 +197,7 @@ export default function Vendas() {
                   <td style={{ ...td, fontWeight: 600 }}>{venda.numeroVenda}</td>
                   <td style={td}>{dataBR(venda.dataVenda)}</td>
                   <td style={td}>{venda.cliente?.nome || '—'}</td>
-                  <td style={{ ...td, color: '#C97B6B', fontWeight: 600 }}>R$ {Number(venda.valorTotal).toFixed(2)}</td>
+                  <td style={{ ...td, color: '#C97B6B', fontWeight: 600 }}>R$ {num2(Number(venda.valorTotal))}</td>
                   <td style={td}>
                     <span style={{ backgroundColor: sc.bg, color: sc.color, padding: '4px 12px', borderRadius: 20, fontSize: 12, fontWeight: 600 }}>
                       {sc.label}
@@ -314,8 +316,7 @@ export default function Vendas() {
                         />
                       </td>
                       <td style={{ padding: '8px 10px' }}>
-                        <input
-                          type="number" min={0} step={0.01}
+                        <CampoDecimal min={0} step={0.01}
                           style={{ ...inputStyle, fontSize: 13, padding: '7px 10px' }}
                           value={item.precoUnitario}
                           onChange={e => updateItem(item._key, { precoUnitario: e.target.value })}
@@ -323,7 +324,7 @@ export default function Vendas() {
                         />
                       </td>
                       <td style={{ padding: '8px 10px', fontWeight: 600, color: '#C97B6B', whiteSpace: 'nowrap', fontSize: 14 }}>
-                        R$ {sub.toFixed(2)}
+                        R$ {num2(sub)}
                       </td>
                       {!modoVer && (
                         <td style={{ padding: '8px 10px', textAlign: 'center' }}>
@@ -351,7 +352,7 @@ export default function Vendas() {
             <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 20 }}>
               <div style={{ backgroundColor: '#FDF0E8', padding: '12px 28px', borderRadius: 10, display: 'flex', alignItems: 'center', gap: 16 }}>
                 <span style={{ fontFamily: 'Lato, sans-serif', fontSize: 13, color: '#8B6E63', fontWeight: 600, letterSpacing: 0.5, textTransform: 'uppercase' }}>Total Geral</span>
-                <span style={{ fontFamily: 'Playfair Display, serif', fontSize: 22, color: '#C97B6B', fontWeight: 700 }}>R$ {total.toFixed(2)}</span>
+                <span style={{ fontFamily: 'Playfair Display, serif', fontSize: 22, color: '#C97B6B', fontWeight: 700 }}>R$ {num2(total)}</span>
               </div>
             </div>
 

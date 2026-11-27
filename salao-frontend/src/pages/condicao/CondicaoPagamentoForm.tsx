@@ -3,10 +3,12 @@ import type { CSSProperties } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { condicaoPagamentoService } from '../../services/condicaoPagamentoService';
 import type { CondicaoPagamento, CondicaoPagamentoRequest } from '../../services/condicaoPagamentoService';
-import { formaPagamentoService } from '../../services/formaPagamentoService';
-import type { FormaPagamento } from '../../services/formaPagamentoService';
 import { parcelaService } from '../../services/parcelaService';
 import { inputStyle, labelStyle, card, pageTitle, pageSubtitle } from '../../styles/theme';
+import { useAlteracoesPendentes } from '../../utils/alteracoesPendentes';
+import { ConsultaFormaPagamento } from '../../components/Consultas';
+import CampoDecimal from '../../components/CampoDecimal';
+import { num2 } from '../../utils/itensCompra';
 
 interface ParcelaLocal {
   _key: number;
@@ -63,7 +65,6 @@ const gerarParcelas = (atuais: ParcelaLocal[], n: number): ParcelaLocal[] => {
   return lista;
 };
 
-const sel: CSSProperties = { ...inputStyle, cursor: 'pointer' };
 const g12: CSSProperties = { display: 'grid', gridTemplateColumns: 'repeat(12, 1fr)', gap: 16, marginBottom: 20 };
 
 const thStyle: CSSProperties = {
@@ -97,15 +98,13 @@ export default function CondicaoPagamentoForm({ embutido = false, onSalvo, onCan
   const { id: idRota } = useParams();
   const id = embutido ? undefined : idRota;
   const navigate = useNavigate();
+  const { sair, monitorar } = useAlteracoesPendentes(); // "Descartar alterações?" ao sair com algo alterado
   const [form, setForm] = useState<FormLocal>(EMPTY);
   const [parcelas, setParcelas] = useState<ParcelaLocal[]>([]);
   const [numParcelas, setNumParcelas] = useState(''); // texto do campo; as linhas só mudam com um número válido
-  const [formas, setFormas] = useState<FormaPagamento[]>([]);
   const [erro, setErro] = useState('');
 
   useEffect(() => {
-    formaPagamentoService.listar().then(r => setFormas(r.data));
-
     if (id) {
       condicaoPagamentoService.buscarPorId(Number(id)).then(r => {
         const c = r.data as any;
@@ -176,6 +175,9 @@ export default function CondicaoPagamentoForm({ embutido = false, onSalvo, onCan
       if (String(p.diasVencimento) === '' || Number(p.diasVencimento) < 0) { setErro(`Dias para vencimento da parcela ${n} deve ser zero ou mais.`); return; }
       if (!Number(p.percentual) || Number(p.percentual) <= 0) { setErro(`Percentual da parcela ${n} deve ser maior que zero.`); return; }
       if (!p.formaPagamentoId) { setErro(`Selecione a forma de pagamento da parcela ${n}.`); return; }
+      if (idx > 0 && Number(p.diasVencimento) <= Number(parcelas[idx - 1].diasVencimento)) {
+        setErro('Os dias das parcelas devem estar em ordem crescente.'); return;
+      }
     }
     if (!totalOk) { setErro(`A soma dos percentuais deve ser 100% (atual: ${total}%).`); return; }
     setErro('');
@@ -209,7 +211,7 @@ export default function CondicaoPagamentoForm({ embutido = false, onSalvo, onCan
   };
 
   return (
-    <div style={{ padding: 32, width: '100%', maxWidth: '100%', boxSizing: 'border-box' }}>
+    <div {...monitorar} style={{ padding: 32, width: '100%', maxWidth: '100%', boxSizing: 'border-box' }}>
       <div style={{ marginBottom: 32 }}>
         <h2 style={pageTitle}>Condição de Pagamento</h2>
         <p style={pageSubtitle}>Cadastre condições de pagamento com suas parcelas</p>
@@ -243,8 +245,7 @@ export default function CondicaoPagamentoForm({ embutido = false, onSalvo, onCan
           </div>
           <div style={{ gridColumn: 'span 2' }}>
             <label style={labelStyle}>Multa % (atraso)</label>
-            <input
-              type="number" min={0} max={100} step={0.01}
+            <CampoDecimal min={0} max={100} step={0.01}
               style={inputStyle}
               placeholder="0,00"
               value={form.multa}
@@ -253,8 +254,7 @@ export default function CondicaoPagamentoForm({ embutido = false, onSalvo, onCan
           </div>
           <div style={{ gridColumn: 'span 2' }}>
             <label style={labelStyle}>Juro % ao mês</label>
-            <input
-              type="number" min={0} max={100} step={0.01}
+            <CampoDecimal min={0} max={100} step={0.01}
               style={inputStyle}
               placeholder="0,00"
               value={form.juro}
@@ -268,8 +268,7 @@ export default function CondicaoPagamentoForm({ embutido = false, onSalvo, onCan
         <div style={g12}>
           <div style={{ gridColumn: 'span 2' }}>
             <label style={labelStyle}>Desconto % (em dia)</label>
-            <input
-              type="number" min={0} max={100} step={0.01}
+            <CampoDecimal min={0} max={100} step={0.01}
               style={inputStyle}
               placeholder="0,00"
               value={form.desconto}
@@ -348,8 +347,7 @@ export default function CondicaoPagamentoForm({ embutido = false, onSalvo, onCan
                     />
                   </td>
                   <td style={tdStyle}>
-                    <input
-                      type="number" min={0} max={100} step={0.01}
+                    <CampoDecimal min={0} max={100} step={0.01}
                       style={{ ...inputStyle, width: '100%' }}
                       placeholder="Ex: 100"
                       value={p.percentual}
@@ -357,14 +355,8 @@ export default function CondicaoPagamentoForm({ embutido = false, onSalvo, onCan
                     />
                   </td>
                   <td style={tdStyle}>
-                    <select
-                      style={{ ...sel, width: '100%' }}
-                      value={p.formaPagamentoId || ''}
-                      onChange={e => updateParcela(p._key, { formaPagamentoId: Number(e.target.value) })}
-                    >
-                      <option value="">Selecione</option>
-                      {formas.map(f => <option key={f.id} value={f.id}>{f.formaPagamento}</option>)}
-                    </select>
+                    <ConsultaFormaPagamento value={p.formaPagamentoId || null} semLimpar
+                      onChange={id => updateParcela(p._key, { formaPagamentoId: id ?? 0 })} />
                   </td>
                 </tr>
               ))}
@@ -385,7 +377,7 @@ export default function CondicaoPagamentoForm({ embutido = false, onSalvo, onCan
                       backgroundColor: totalOk ? '#D4EDDA' : '#F8D7DA',
                       color: totalOk ? '#2D6A4F' : '#721C24',
                     }}>
-                      {total.toFixed(2)}%
+                      {num2(total)}%
                     </span>
                   </td>
                   <td style={{ ...tdStyle, color: '#8B6E63', fontSize: 12 }}>
@@ -404,7 +396,7 @@ export default function CondicaoPagamentoForm({ embutido = false, onSalvo, onCan
           Salvar Condição
         </button>
         {embutido && (
-          <button type="button" onClick={onCancelar}
+          <button type="button" onClick={() => sair(onCancelar)}
             style={{ marginTop: 10, background: 'none', border: '1px solid #C97B6B', color: '#C97B6B', borderRadius: 8, padding: 12, width: '100%', cursor: 'pointer', fontSize: 14, fontWeight: 600 }}>
             Cancelar
           </button>

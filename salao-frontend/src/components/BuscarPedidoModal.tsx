@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { pedidoCompraService, type PedidoCompra } from '../services/pedidoCompraService';
 import { mensagemDeErro } from '../services/notaEntradaService';
 import { th, td, modalOverlay, modalBox, btnCancel, btnPrimary, erroBanner } from '../styles/theme';
+import { num2 } from '../utils/itensCompra';
 
 const dataBR = (iso: string) => iso.split('-').reverse().join('/');
 
@@ -55,7 +56,7 @@ export default function BuscarPedidoModal({ fornecedorId, onSelecionar, onClose 
                   <td style={td}>{dataBR(p.dataPedido)}</td>
                   <td style={td}>{p.situacao === 'PARCIAL' ? 'Parcial' : 'Aberta'}</td>
                   <td style={td}>{aReceber} de {p.itens.length}</td>
-                  <td style={{ ...td, color: '#C97B6B', fontWeight: 600 }}>R$ {(p.valorTotal || 0).toFixed(2)}</td>
+                  <td style={{ ...td, color: '#C97B6B', fontWeight: 600 }}>R$ {num2((p.valorTotal || 0))}</td>
                   <td style={td}>
                     <button type="button" style={{ ...btnPrimary, padding: '6px 16px', fontSize: 12 }} onClick={() => onSelecionar(p)}>
                       Selecionar

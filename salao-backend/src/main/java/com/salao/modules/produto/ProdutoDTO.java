@@ -17,9 +17,9 @@ public record ProdutoDTO(
         @PositiveOrZero(message = "Quantidade não pode ser negativa") Integer quantidade,
         Boolean ativo,
         Long ncmShId,
-        Long marcaId,
+        @NotNull(message = "Marca é obrigatória") Long marcaId,
         Long unidadeMedidaId,
-        Long categoriaId,
+        @NotNull(message = "Categoria é obrigatória") Long categoriaId,
         @PositiveOrZero(message = "Preço de custo não pode ser negativo") BigDecimal precoCusto,
         @DecimalMin(value = "0", message = "Desconto deve estar entre 0 e 100%")
         @DecimalMax(value = "100", message = "Desconto deve estar entre 0 e 100%")

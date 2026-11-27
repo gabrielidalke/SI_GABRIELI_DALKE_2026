@@ -3,6 +3,7 @@ import { parcelaService, type Parcela, type ParcelaRequest } from '../services/p
 import { formaPagamentoService, type FormaPagamento } from '../services/formaPagamentoService';
 import { condicaoPagamentoService, type CondicaoPagamento } from '../services/condicaoPagamentoService';
 import { th, td, inputStyle, labelStyle, card, modalOverlay, modalBox, btnPrimary, btnCancel, btnEdit, btnDelete, badge, btnNew, pageTitle, pageSubtitle, erroBanner } from '../styles/theme';
+import CampoDecimal from '../components/CampoDecimal';
 
 const EMPTY: ParcelaRequest = { diasVencimento: 0, percentual: 0, formaPagamentoId: 0, condicaoPagamentoId: 0, ativo: true };
 
@@ -100,7 +101,7 @@ export default function Parcelas() {
               </div>
               <div>
                 <label style={labelStyle}>Percentual (%)</label>
-                <input type="number" min={0} max={100} step={0.01} style={inputStyle} placeholder="Ex: 50" value={form.percentual || ''} onChange={e => setForm({ ...form, percentual: Number(e.target.value) })} />
+                <CampoDecimal min={0} max={100} step={0.01} style={inputStyle} placeholder="Ex: 50" value={form.percentual || ''} onChange={e => setForm({ ...form, percentual: Number(e.target.value) })} />
               </div>
               <div>
                 <label style={labelStyle}>Forma de Pagamento *</label>

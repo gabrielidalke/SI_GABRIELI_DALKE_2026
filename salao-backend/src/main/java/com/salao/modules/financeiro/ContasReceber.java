@@ -2,6 +2,7 @@ package com.salao.modules.financeiro;
 
 import com.salao.modules.cliente.Cliente;
 import com.salao.modules.fiscal.saida.NotaFiscalSaida;
+import com.salao.modules.pagamento.FormaPagamento;
 import com.salao.modules.pagamento.Parcela;
 import jakarta.persistence.*;
 import lombok.*;
@@ -91,4 +92,43 @@ public class ContasReceber {
     @ManyToOne
     @JoinColumn(name = "nota_fiscal_saida_id")
     private NotaFiscalSaida notaFiscalSaida;
+
+    @ManyToOne
+    @JoinColumn(name = "forma_pagamento_id")
+    private FormaPagamento formaPagamento;
+
+    // PRODUTO (Nota de Saída) ou SERVICO (Nota de Serviço)
+    @Column(name = "tipo_nota", length = 10)
+    private String tipoNota;
+
+    // Nota de Saída / de Serviço que gerou a conta (chave Modelo + Série + Número + Cliente; nulos nas lançadas à mão)
+    @Column(name = "nota_modelo", length = 3)
+    private String notaModelo;
+
+    @Column(name = "nota_serie", length = 3)
+    private String notaSerie;
+
+    @Column(name = "nota_numero", length = 9)
+    private String notaNumero;
+
+    @Column(name = "nota_cliente_id")
+    private Long notaClienteId;
+
+    @Column(name = "data_emissao")
+    private LocalDate dataEmissao;
+
+    @Column(name = "numero_parcela")
+    private Integer numeroParcela;
+
+    @Column(name = "total_parcelas")
+    private Integer totalParcelas;
+
+    public boolean veioDeNota() {
+        return notaNumero != null;
+    }
+
+    // contas antigas, da venda com NF de saída, também são de produto
+    public String tipoDaConta() {
+        return tipoNota != null ? tipoNota : notaFiscalSaida != null ? "PRODUTO" : null;
+    }
 }

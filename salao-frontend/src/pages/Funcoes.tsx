@@ -3,6 +3,8 @@ import type { CSSProperties } from 'react';
 import { funcaoService, type Funcao } from '../services/funcaoService';
 import { mensagemDeErro } from '../services/notaEntradaService';
 import { inputStyle, labelStyle, card, badge, btnNew, btnEdit, btnDelete, pageTitle, pageSubtitle, th, td } from '../styles/theme';
+import CampoDecimal from '../components/CampoDecimal';
+import { num2 } from '../utils/itensCompra';
 
 const g12: CSSProperties = { display: 'grid', gridTemplateColumns: 'repeat(12, 1fr)', gap: 16, marginBottom: 20 };
 
@@ -96,7 +98,7 @@ export default function Funcoes() {
           </div>
           <div style={{ gridColumn: 'span 3' }}>
             <label style={labelStyle}>Salário Base (R$) *</label>
-            <input type="number" min={0} step={0.01} style={inputStyle} placeholder="0,00" value={form.salarioBase}
+            <CampoDecimal min={0} step={0.01} style={inputStyle} placeholder="0,00" value={form.salarioBase}
               onChange={e => set({ salarioBase: e.target.value })} />
           </div>
           <div style={{ gridColumn: 'span 2' }}>
@@ -136,7 +138,7 @@ export default function Funcoes() {
             {filtrados.map(item => (
               <tr key={item.id} style={{ borderTop: '1px solid #F0E6DC' }}>
                 <td style={{ ...td, fontWeight: 500 }}>{item.funcao}</td>
-                <td style={td}>R$ {Number(item.salarioBase).toFixed(2)}</td>
+                <td style={td}>R$ {num2(Number(item.salarioBase))}</td>
                 <td style={td}><span style={badge(item.ativo)}>{item.ativo ? 'Ativo' : 'Inativo'}</span></td>
                 <td style={td}>
                   <button style={btnEdit} onClick={() => editar(item)}>Editar</button>

@@ -84,6 +84,7 @@ public class NotaEntradaService {
 
     @Transactional
     public NotaEntradaResponseDTO criar(NotaEntradaRequestDTO dto) {
+        exigirItens(dto);
         var id = chave(dto);
         var fornecedor = buscarFornecedorAtivo(dto.fornecedorId());
         if (repository.existsById(id))
@@ -104,7 +105,7 @@ public class NotaEntradaService {
         if (pedidoId != null)
             pedidoCompraService.aplicarRecebimento(pedidoId, quantidadesPorProduto(itens));
 
-        logService.registrar("NotaEntrada", "CRIOU", "Criou Nota de Entrada " + descricao(id));
+        logService.registrar("Notas de Entrada", "CRIOU", "Criou Nota de Entrada " + descricao(id));
         return responder(nota);
     }
 
@@ -112,6 +113,7 @@ public class NotaEntradaService {
 
     @Transactional
     public NotaEntradaResponseDTO atualizar(NotaEntradaId id, NotaEntradaRequestDTO dto) {
+        exigirItens(dto);
         if (!chave(dto).equals(id))
             throw new RuntimeException("A chave da nota (modelo, série, número e fornecedor) não pode ser alterada.");
 
@@ -141,7 +143,7 @@ public class NotaEntradaService {
         if (pedidoNovo != null)
             pedidoCompraService.aplicarRecebimento(pedidoNovo, quantidadesPorProduto(novos));
 
-        logService.registrar("NotaEntrada", "EDITOU", "Editou Nota de Entrada " + descricao(id));
+        logService.registrar("Notas de Entrada", "EDITOU", "Editou Nota de Entrada " + descricao(id));
         return responder(nota);
     }
 
@@ -184,7 +186,7 @@ public class NotaEntradaService {
         if (nota.getDataChegada() == null) nota.setDataChegada(LocalDate.now());
         repository.save(nota);
 
-        logService.registrar("NotaEntrada", "CONFIRMOU", "Conferiu Nota de Entrada " + descricao(id));
+        logService.registrar("Notas de Entrada", "CONFIRMOU", "Conferiu Nota de Entrada " + descricao(id));
         return responder(nota);
     }
 
@@ -231,7 +233,7 @@ public class NotaEntradaService {
         nota.setCanceladoEm(LocalDateTime.now());
         repository.save(nota);
 
-        logService.registrar("NotaEntrada", "CANCELOU",
+        logService.registrar("Notas de Entrada", "CANCELOU",
                 "Cancelou Nota de Entrada " + descricao(id) + ". Motivo: " + motivo.trim());
         return responder(nota);
     }
@@ -251,10 +253,15 @@ public class NotaEntradaService {
         itemRepository.deleteAll(itens);
         repository.delete(nota);
 
-        logService.registrar("NotaEntrada", "EXCLUIU", "Excluiu Nota de Entrada " + descricao(id));
+        logService.registrar("Notas de Entrada", "EXCLUIU", "Excluiu Nota de Entrada " + descricao(id));
     }
 
     // ------------------------------------------------------------------ validações do cabeçalho
+
+    private void exigirItens(NotaEntradaRequestDTO dto) {
+        if (dto.itens() == null || dto.itens().isEmpty())
+            throw new RuntimeException("Adicione ao menos um item.");
+    }
 
     private void validarCabecalho(NotaEntradaRequestDTO dto) {
         LocalDate hoje = LocalDate.now();
@@ -434,6 +441,9 @@ public class NotaEntradaService {
     private void gerarContasPagar(NotaEntrada nota) {
         var id = nota.getId();
         var condicao = nota.getCondicaoPagamento();
+        // as contas a pagar saem das parcelas da condição: sem ela, a nota não pode ser conferida
+        if (condicao == null)
+            throw new RuntimeException("A nota de entrada não possui uma condição de pagamento.");
         BigDecimal desconto = condicao != null && condicao.getDesconto() != null ? condicao.getDesconto() : BigDecimal.ZERO;
         BigDecimal multa = condicao != null && condicao.getMulta() != null ? condicao.getMulta() : BigDecimal.ZERO;
         BigDecimal juro = condicao != null && condicao.getJuro() != null ? condicao.getJuro() : BigDecimal.ZERO;

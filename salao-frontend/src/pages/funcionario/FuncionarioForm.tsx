@@ -6,8 +6,11 @@ import { funcionarioService } from '../../services/funcionarioService';
 import { inputStyle, labelStyle, card, btnPrimary, btnCancel, pageTitle, pageSubtitle, sectionTitle, erroBanner } from '../../styles/theme';
 import CidadeAutocomplete from '../../components/CidadeAutocomplete';
 import TipoPessoaToggle from '../../components/TipoPessoaToggle';
-import { funcaoService, type Funcao } from '../../services/funcaoService';
+import type { Funcao } from '../../services/funcaoService';
+import { ConsultaFuncao } from '../../components/Consultas';
 import CampoData from '../../components/CampoData';
+import { useAlteracoesPendentes } from '../../utils/alteracoesPendentes';
+import CampoDecimal from '../../components/CampoDecimal';
 
 const sel: CSSProperties = { ...inputStyle, cursor: 'pointer' };
 const g12: CSSProperties = { display: 'grid', gridTemplateColumns: 'repeat(12, 1fr)', gap: 16, marginBottom: 24 };
@@ -24,10 +27,10 @@ type FormState = Omit<Funcionario, 'salario' | 'percentualComissao'> & {
 export default function FuncionarioForm() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { sair, monitorar } = useAlteracoesPendentes(); // "Descartar alterações?" ao sair com algo alterado
   const [form, setForm] = useState<FormState>({
     nome: '', email: '', telefone: '', dataAdmissao: '', ativo: true, salario: '', percentualComissao: '', tipoPessoa: 'FISICA',
   });
-  const [funcoes, setFuncoes] = useState<Funcao[]>([]);
   const [erro, setErro] = useState('');
   const topoRef = useRef<HTMLDivElement>(null);
 
@@ -45,7 +48,6 @@ export default function FuncionarioForm() {
   };
 
   useEffect(() => {
-    funcaoService.listar().then(r => setFuncoes(r.data)).catch(() => { /* a lista vazia já avisa na tela */ });
   }, []);
 
   useEffect(() => {
@@ -65,8 +67,7 @@ export default function FuncionarioForm() {
   const juridica = form.tipoPessoa === 'JURIDICA';
 
   // Ao escolher a função, o salário base dela vira a sugestão de salário (se ainda não foi digitado)
-  const escolherFuncao = (funcaoId: number | undefined) => {
-    const funcao = funcoes.find(x => x.id === funcaoId);
+  const escolherFuncao = (funcaoId: number | undefined, funcao?: Funcao) => {
     set({ funcaoId, ...(funcao && form.salario === '' ? { salario: String(funcao.salarioBase) } : {}) });
   };
 
@@ -99,7 +100,7 @@ export default function FuncionarioForm() {
   };
 
   return (
-    <div ref={topoRef} style={{ padding: 32, width: '100%', maxWidth: '100%', boxSizing: 'border-box' }}>
+    <div {...monitorar} ref={topoRef} style={{ padding: 32, width: '100%', maxWidth: '100%', boxSizing: 'border-box' }}>
       <div style={{ marginBottom: 32 }}>
         <h2 style={pageTitle}>{id ? 'Editar' : 'Novo'} Funcionário</h2>
         <p style={pageSubtitle}>{id ? 'Atualize os dados do funcionário' : 'Preencha os dados do novo funcionário'}</p>
@@ -202,12 +203,7 @@ export default function FuncionarioForm() {
         <div style={g12}>
           <div style={{ gridColumn: 'span 6' }}>
             <label style={labelStyle}>Função *</label>
-            <select style={sel} value={form.funcaoId ?? ''} onChange={e => escolherFuncao(e.target.value ? Number(e.target.value) : undefined)}>
-              <option value="">Selecione</option>
-              {funcoes.filter(x => x.ativo !== false || x.id === form.funcaoId)
-                .map(x => <option key={x.id} value={x.id}>{x.funcao} — salário base R$ {Number(x.salarioBase).toFixed(2)}</option>)}
-            </select>
-            {funcoes.length === 0 && <p style={{ fontSize: 11, color: '#8B6E63', margin: '4px 0 0' }}>Cadastre as funções no menu Funções.</p>}
+            <ConsultaFuncao value={form.funcaoId} onChange={(id, f) => escolherFuncao(id ?? undefined, f)} />
           </div>
           <div style={{ gridColumn: 'span 6' }} />
           <div style={{ gridColumn: 'span 3' }}>
@@ -220,11 +216,11 @@ export default function FuncionarioForm() {
           </div>
           <div style={{ gridColumn: 'span 3' }}>
             <label style={labelStyle}>Salário (R$)</label>
-            <input type="number" style={inputStyle} placeholder="Vazio = salário base da função" value={form.salario} onChange={e => set({ salario: e.target.value })} />
+            <CampoDecimal style={inputStyle} placeholder="Vazio = salário base da função" value={form.salario} onChange={e => set({ salario: e.target.value })} />
           </div>
           <div style={{ gridColumn: 'span 3' }}>
             <label style={labelStyle}>Comissão (%)</label>
-            <input type="number" style={inputStyle} placeholder="Ex: 30" value={form.percentualComissao} onChange={e => set({ percentualComissao: e.target.value })} />
+            <CampoDecimal style={inputStyle} placeholder="Ex: 30" value={form.percentualComissao} onChange={e => set({ percentualComissao: e.target.value })} />
           </div>
         </div>
 
@@ -239,7 +235,7 @@ export default function FuncionarioForm() {
         </div>
         <div style={{ display: 'flex', gap: 12 }}>
           <button onClick={salvar} style={btnPrimary}>Salvar</button>
-          <button onClick={() => navigate('/funcionarios')} style={btnCancel}>Voltar</button>
+          <button onClick={() => sair(() => navigate('/funcionarios'))} style={btnCancel}>Voltar</button>
         </div>
       </div>
     </div>

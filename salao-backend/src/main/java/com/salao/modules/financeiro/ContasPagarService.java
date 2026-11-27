@@ -58,6 +58,9 @@ public class ContasPagarService {
         if (conta.veioDeNota())
             throw new RuntimeException("Esta conta foi gerada pela Nota de Entrada " + conta.getNotaNumero() + "/"
                     + conta.getNotaSerie() + " e não pode ser editada: só pode ser paga ou cancelada.");
+        if (conta.ehAvulsa())
+            throw new RuntimeException("Esta conta é uma parcela de Conta a Pagar Avulsa e não pode ser editada: só pode ser paga, "
+                    + "ou cancelada inteira em Contas a Pagar Avulsa.");
         var fornecedor = buscarFornecedorAtivo(dto.fornecedorId());
         validarVencimento(dto.dataVencimento());
         var parcela = dto.parcelaId() != null
@@ -104,6 +107,8 @@ public class ContasPagarService {
         var conta = buscarEntidade(id);
         if ("PAGA".equals(conta.getSituacao()))
             throw new RuntimeException("Não é possível cancelar uma conta já paga");
+        if (conta.ehAvulsa())
+            throw new RuntimeException("Esta conta é uma parcela de Conta a Pagar Avulsa: cancele a conta inteira em Contas a Pagar Avulsa.");
         conta.setSituacao("CANCELADA");
         return ContasPagarResponseDTO.from(repository.save(conta));
     }
@@ -114,6 +119,8 @@ public class ContasPagarService {
             throw new RuntimeException("Só é possível excluir contas com situação CANCELADA");
         if (conta.veioDeNota())
             throw new RuntimeException("Contas geradas por uma Nota de Entrada não podem ser excluídas (ficam canceladas, como histórico da nota).");
+        if (conta.ehAvulsa())
+            throw new RuntimeException("Parcelas de Conta a Pagar Avulsa não podem ser excluídas (ficam canceladas, como histórico).");
         repository.deleteById(id);
     }
 

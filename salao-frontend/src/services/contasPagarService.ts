@@ -38,6 +38,8 @@ export interface ContaPagar {
   valorPago?: number;
   // Nota de Entrada que gerou a conta (null quando foi lançada manualmente)
   nota?: { modelo: number; serie: number; numero: number } | null;
+  // Parcela de uma Conta a Pagar Avulsa (null nas outras)
+  avulsa?: { modelo: string; serie: string; numero: string; dataEmissao: string; numeroParcela: number; totalParcelas: number } | null;
 }
 
 export interface ContaPagarRequest {

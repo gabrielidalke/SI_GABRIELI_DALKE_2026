@@ -3,6 +3,9 @@ import type { ReactNode } from 'react';
 import { mensagemDeErro } from '../services/notaEntradaService';
 import { th, td, inputStyle, modalOverlay, modalBox, btnCancel, btnPrimary, erroBanner } from '../styles/theme';
 
+// cadastros grandes (ex.: todas as cidades do Brasil): a tabela mostra até este tanto por vez
+const LIMITE = 200;
+
 export interface ColunaBusca<T> {
   titulo: string;
   render: (item: T) => ReactNode;
@@ -40,7 +43,7 @@ export default function ModalBusca<T>({ titulo, descricao, carregar, colunas, ch
   }, [itens, filtro, texto]);
 
   return (
-    <div style={modalOverlay}>
+    <div style={modalOverlay} data-ignorar-alteracoes>
       <div style={{ ...modalBox, maxWidth: 820, maxHeight: '85vh', overflowY: 'auto' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
           <h3 style={{ fontFamily: 'Playfair Display, serif', fontSize: 22, color: '#3D2B1F', margin: '0 0 6px' }}>{titulo}</h3>
@@ -64,7 +67,7 @@ export default function ModalBusca<T>({ titulo, descricao, carregar, colunas, ch
             </tr>
           </thead>
           <tbody>
-            {visiveis.map(item => (
+            {visiveis.slice(0, LIMITE).map(item => (
               <tr key={chave(item)} style={{ borderTop: '1px solid #F0E6DC' }}>
                 {colunas.map((c, i) => <td key={i} style={{ ...td, padding: '10px 12px', fontSize: 13 }}>{c.render(item)}</td>)}
                 <td style={{ ...td, padding: '10px 12px' }}>
@@ -76,6 +79,11 @@ export default function ModalBusca<T>({ titulo, descricao, carregar, colunas, ch
             ))}
           </tbody>
         </table>
+        {visiveis.length > LIMITE && (
+          <p style={{ textAlign: 'center', color: '#8B6E63', fontSize: 12, marginTop: -8 }}>
+            Mostrando {LIMITE} de {visiveis.length}. Use a pesquisa para encontrar os demais.
+          </p>
+        )}
         {itens === null && <p style={{ textAlign: 'center', color: '#8B6E63', padding: 24 }}>Carregando...</p>}
         {itens !== null && visiveis.length === 0 && !erro && (
           <p style={{ textAlign: 'center', color: '#8B6E63', padding: 24 }}>{filtro ? 'Nada encontrado para esta pesquisa.' : (vazio ?? 'Nenhum registro encontrado.')}</p>

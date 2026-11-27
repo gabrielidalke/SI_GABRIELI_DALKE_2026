@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { notaFiscalServicoService, type NotaFiscalServico } from '../services/notaFiscalServicoService';
 import { th, td, card, modalOverlay, modalBox, btnCancel, pageTitle, pageSubtitle } from '../styles/theme';
+import { num2 } from '../utils/itensCompra';
 
 const fmtData = (iso: string) => {
   try {
@@ -75,7 +76,7 @@ export default function NotasFiscaisServico() {
                 <td style={{ ...td, maxWidth: 240, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                   {nomesServicos(nf)}
                 </td>
-                <td style={{ ...td, color: '#C97B6B', fontWeight: 600 }}>R$ {Number(nf.valorTotal).toFixed(2)}</td>
+                <td style={{ ...td, color: '#C97B6B', fontWeight: 600 }}>R$ {num2(Number(nf.valorTotal))}</td>
                 <td style={td}>
                   <button style={btnVer} onClick={() => abrirVer(nf)}>Ver</button>
                 </td>
@@ -108,7 +109,7 @@ export default function NotasFiscaisServico() {
               <Row label="Serviços"     value={nomesServicos(detalhe)} />
               <div style={{ borderTop: '1px solid #F0E6DC', paddingTop: 14, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <span style={{ fontFamily: 'Lato, sans-serif', fontSize: 13, color: '#8B6E63', fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.5 }}>Valor Total</span>
-                <span style={{ fontFamily: 'Playfair Display, serif', fontSize: 24, color: '#C97B6B', fontWeight: 700 }}>R$ {Number(detalhe.valorTotal).toFixed(2)}</span>
+                <span style={{ fontFamily: 'Playfair Display, serif', fontSize: 24, color: '#C97B6B', fontWeight: 700 }}>R$ {num2(Number(detalhe.valorTotal))}</span>
               </div>
             </div>
 

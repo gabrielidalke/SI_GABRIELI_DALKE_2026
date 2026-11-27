@@ -85,7 +85,7 @@ public class PedidoCompraService {
                 .build());
         itemRepository.saveAll(itens);
 
-        logService.registrar("PedidoCompra", "CRIOU", "Criou Pedido de Compra " + descricao(id));
+        logService.registrar("Pedidos de Compra", "CRIOU", "Criou Pedido de Compra " + descricao(id));
         return PedidoCompraResponseDTO.from(pedido, itens);
     }
 
@@ -136,7 +136,7 @@ public class PedidoCompraService {
         itemRepository.deleteAll(existentes.values());
         itemRepository.saveAll(paraSalvar);
 
-        logService.registrar("PedidoCompra", "EDITOU", "Editou Pedido de Compra " + descricao(id));
+        logService.registrar("Pedidos de Compra", "EDITOU", "Editou Pedido de Compra " + descricao(id));
         return responder(pedido);
     }
 
@@ -150,7 +150,7 @@ public class PedidoCompraService {
             throw new RuntimeException("Somente pedidos ABERTOS podem ser excluídos.");
         itemRepository.deleteAll(itensDe(id));
         repository.delete(pedido);
-        logService.registrar("PedidoCompra", "EXCLUIU", "Excluiu Pedido de Compra " + descricao(id));
+        logService.registrar("Pedidos de Compra", "EXCLUIU", "Excluiu Pedido de Compra " + descricao(id));
     }
 
     // --- usado pela Nota de Entrada (mesma transação de quem chama) ---

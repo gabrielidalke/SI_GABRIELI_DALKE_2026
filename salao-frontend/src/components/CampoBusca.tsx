@@ -12,7 +12,7 @@ interface Props {
 export default function CampoBusca({ valor, placeholder = 'Clique para selecionar', disabled, onBuscar, onLimpar }: Props) {
   return (
     <div style={{ display: 'flex', gap: 6 }}>
-      <input readOnly value={valor} placeholder={placeholder} onClick={() => { if (!disabled) onBuscar(); }}
+      <input readOnly value={valor} title={valor} placeholder={placeholder} onClick={() => { if (!disabled) onBuscar(); }}
         style={{ ...inputStyle, cursor: disabled ? 'not-allowed' : 'pointer', backgroundColor: disabled ? '#F5F0ED' : 'white', textOverflow: 'ellipsis' }}
         disabled={disabled} />
       {!disabled && onLimpar && valor && (

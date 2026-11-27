@@ -391,3 +391,44 @@ Regras de negócio (`VendaService`):
 - Fornecedor com notas de entrada ou pedidos de compra não pode ser excluído (antes dava erro de chave estrangeira).
 
 **Tipos no banco (ver `atualizacao_2026-10-06_contas_pagar_nota.sql`)**: `contas_pagar.valor` e derivados passaram de `DECIMAL(10,2)` para `DECIMAL(12,2)` (igual ao total da nota); `situacao` e a chave da nota ganharam `CHECK`; `cep` → `VARCHAR(9)`, `fone` → `VARCHAR(15)`, `inscricao_estadual` → `VARCHAR(20)`; índice para listar as contas de uma nota.
+
+
+## Atualização 06/11/2026 — Regras e módulos do projeto de referência
+
+**Regras pequenas**
+- Condição de pagamento: os dias das parcelas devem estar em ordem crescente: **"Os dias das parcelas devem estar em ordem crescente."**
+- Produto: **"Categoria é obrigatória"** e **"Marca é obrigatória"**.
+- Serviço já usado em agendamento não é excluído: **"Não é possível excluir: o serviço já foi usado. Desative-o em vez de excluir."**; duração em minutos inteiros.
+- Nota de Entrada: só é salva com ao menos um item (**"Adicione ao menos um item."**); a condição de pagamento é obrigatória para gerar parcelas (**"Selecione uma Condição de Pagamento antes."**) e para conferir (**"A nota de entrada não possui uma condição de pagamento."**); tipo de frete CIF, FOB ou **Outros** (OUT); campo **Situação** (Pendente/Conferida, padrão Conferida): Conferida = grava PENDENTE e confirma em seguida; a lista tem só **Cancelar**, que abre a nota só para leitura pedindo o motivo.
+- Série da nota fiscal: no máximo 3 dígitos (Nota de Entrada, Saída, Serviço e Conta Avulsa).
+- Formulários com alterações não salvas perguntam **"Deseja descartar as alterações?"** ao sair (Voltar/Cancelar, ✕ do modal, menu lateral, fechar a aba).
+- Tela **Registros** (`/api/logs`): toda inclusão, alteração, exclusão, conferência e cancelamento que deu certo vira um registro (entidade, ação, descrição), com filtros por entidade e ação.
+
+**Contas a Pagar Avulsa** (`/api/contas-pagar-avulsa`): documento do fornecedor sem nota (Modelo + Série + Número + Fornecedor) lançado nas parcelas da condição; vencimentos e valores podem ser ajustados, mas **"Nenhum vencimento pode ser anterior à emissão."** e **"A soma das parcelas (R$ x) deve ser igual ao Valor Original (R$ y)."**; documento repetido é barrado; o cancelamento é do documento inteiro (**"Não é possível cancelar: existe parcela paga nesta conta."**); as parcelas são pagas na tela de Contas a Pagar e não são editadas nem canceladas sozinhas.
+
+**Nota de Saída** (`/api/notas-saida`) e **Nota de Serviço** (`/api/notas-servico`): documentos com chave Modelo + Série + Número + Cliente (texto), PENDENTE → CONFERIDA → CANCELADA. Itens com desconto sobre o valor unitário (em % ou R$ por unidade), quantidade inteira, item repetido barrado. Ao conferir geram as contas a receber pelas parcelas da condição (tipo **PRODUTO** ou **SERVICO**); a de saída baixa o estoque (**"Saldo insuficiente do produto X: disponível N, solicitado M."**) e tem data de saída (não futura, não antes da emissão), tipo de frete, transportadora, frete, seguro e outras despesas. Cancelamento exige motivo; a conferida devolve o estoque e cancela as contas, e é barrada se alguma conta já foi recebida.
+
+**Contas a Receber**: coluna e filtro **Tipo** (Produto / Serviço); contas geradas por nota não são editadas nem excluídas.
+
+**Banco (`atualizacao_2026-11-06_padrao_referencia.sql`)**: tipo de frete OUT; colunas da conta avulsa em `contas_pagar`; tabelas `notas_saida`, `notas_saida_itens`, `notas_servico`, `notas_servico_itens`; colunas de tipo/nota/parcela/forma em `contas_receber`.
+
+
+## Atualização 13/11/2026 — Cadastros rápidos e custo médio (projeto de referência, commit de 09/11)
+
+**Cadastro rápido sem sair da tela** (botão "+ Novo"/"+ Nova"; o registro criado já fica selecionado):
+- Nota de Entrada: **Produto**, com **Categoria** e **Marca** também cadastráveis ali (mesmas regras do cadastro de produtos: nome, categoria, marca e valor de venda obrigatórios; categoria com 3 a 60 letras).
+- Nota de Saída: **Cliente** (na busca de cliente), **Transportadora** (na busca de transportadora) e **Produto**.
+- Nota de Serviço: **Cliente** e **Serviço**.
+- Condição de Pagamento: **Forma de Pagamento** em cada parcela.
+- Fechar um cadastro rápido com algo digitado pergunta **"Deseja descartar as alterações?"**.
+
+**Custo médio na entrada**: quando o produto não tem saldo antes da entrada, o custo médio passa a ser o custo da própria entrada; senão, média ponderada (saldo × custo médio + quantidade × custo da entrada) / novo saldo.
+
+
+## Atualização 15/11/2026 — Valores no padrão brasileiro e consultas dos cadastros
+
+**Campos de valor**: o campo numérico do navegador ignorava a vírgula ("35,90" virava 3.590), e um desconto digitado assim ficava maior que o preço, deixando o total negativo. Todos os campos de valor (preços, descontos, frete, salário, percentuais, pesos) aceitam vírgula ou ponto, não aceitam letra nem sinal de menos e respeitam o número de casas decimais. Os valores aparecem como R$ 1.234,56. Quando o desconto passa do valor unitário, a nota mostra **"O desconto não pode ser maior que o valor unitário."**.
+
+**Consultas no padrão "Buscar Transportadora"**: todo campo que escolhe um registro de outro cadastro abre uma janela com a lista, pesquisa (nome, código, CPF/CNPJ, cidade, telefone...) e botão de cadastro rápido; o registro criado já fica escolhido:
+- Produto (com Categoria, Marca, Unidade de Medida e NCM, cada um com sua consulta), Serviço, Classificação da Conta, Forma de Pagamento, Condição de Pagamento, Função, Cidade (com Estado e País), Estado, País, Cliente, Fornecedor e Transportadora; Funcionário só consulta.
+- Usado em: Produtos (inclusive **+ Nova Unidade de Medida**), Notas de Entrada/Saída/Serviço, Condição de Pagamento, Conta a Pagar Avulsa, Contas a Pagar/Receber, Agendamento, Funcionário, Cidades e Estados.

@@ -26,7 +26,10 @@ export interface ItemCalculado {
 
 export const arred = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
 
-export const fmt = (v: number) => `R$ ${(v || 0).toFixed(2)}`;
+// Número com 2 casas no padrão brasileiro (1.234,56) e valor em reais (R$ 1.234,56)
+export const num2 = (v: number | string | null | undefined) =>
+  (Number(v) || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+export const fmt = (v: number) => `R$ ${num2(v)}`;
 
 export const inteiroPositivo = (t: string) => /^\d+$/.test(t.trim()) && Number(t) > 0;
 

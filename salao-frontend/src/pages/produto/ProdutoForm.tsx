@@ -5,6 +5,7 @@ import type { Produto } from '../../services/produtoService';
 import { produtoService } from '../../services/produtoService';
 import { ncmShService, type NcmSh } from '../../services/ncmShService';
 import { inputStyle, labelStyle, card, btnPrimary, btnCancel, pageTitle, pageSubtitle } from '../../styles/theme';
+import CampoDecimal from '../../components/CampoDecimal';
 
 const g12: CSSProperties = { display: 'grid', gridTemplateColumns: 'repeat(12, 1fr)', gap: 16, marginBottom: 20 };
 const sel = { ...inputStyle, cursor: 'pointer' };
@@ -40,7 +41,7 @@ export default function ProdutoForm() {
           </div>
           <div style={{ gridColumn: 'span 4' }}>
             <label style={labelStyle}>Preço (R$) *</label>
-            <input type="number" style={inputStyle} placeholder="Ex: 45.90" value={form.preco} onChange={e => setForm({ ...form, preco: Number(e.target.value) })} />
+            <CampoDecimal style={inputStyle} placeholder="Ex: 45,90" value={form.preco} onChange={e => setForm({ ...form, preco: Number(e.target.value) })} />
           </div>
           <div style={{ gridColumn: 'span 8' }}>
             <label style={labelStyle}>Descrição</label>

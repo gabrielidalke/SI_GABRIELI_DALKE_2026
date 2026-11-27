@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { ncmShService, type NcmSh, type NcmShRequest } from '../services/ncmShService';
 import { th, td, inputStyle, labelStyle, card, modalOverlay, modalBox, btnPrimary, btnCancel, btnEdit, btnDelete, badge, btnNew, pageTitle, pageSubtitle, erroBanner } from '../styles/theme';
+import CampoDecimal from '../components/CampoDecimal';
+import { num2 } from '../utils/itensCompra';
 
 const g12: CSSProperties = { display: 'grid', gridTemplateColumns: 'repeat(12, 1fr)', gap: 16, marginBottom: 20 };
 const EMPTY = { codigo: '', descricao: '', aliquotaIcms: '', aliquotaIpi: '', ativo: true };
@@ -71,8 +73,8 @@ export default function NcmShPage() {
                 <td style={{ ...td, color: '#8B6E63' }}>{item.id}</td>
                 <td style={{ ...td, fontWeight: 600, fontFamily: 'monospace, monospace' }}>{item.codigo}</td>
                 <td style={td}>{item.descricao || '—'}</td>
-                <td style={td}>{Number(item.aliquotaIcms ?? 0).toFixed(2)}</td>
-                <td style={td}>{Number(item.aliquotaIpi ?? 0).toFixed(2)}</td>
+                <td style={td}>{num2(Number(item.aliquotaIcms ?? 0))}</td>
+                <td style={td}>{num2(Number(item.aliquotaIpi ?? 0))}</td>
                 <td style={td}><span style={badge(item.ativo)}>{item.ativo ? 'Ativo' : 'Inativo'}</span></td>
                 <td style={td}>
                   <button style={btnEdit} onClick={() => abrirEditar(item)}>Editar</button>
@@ -121,12 +123,12 @@ export default function NcmShPage() {
               </div>
               <div style={{ gridColumn: 'span 4' }}>
                 <label style={labelStyle}>Alíquota ICMS (%)</label>
-                <input type="number" min={0} max={100} step={0.01} style={inputStyle} placeholder="Ex: 18" value={form.aliquotaIcms}
+                <CampoDecimal min={0} max={100} step={0.01} style={inputStyle} placeholder="Ex: 18" value={form.aliquotaIcms}
                   onChange={e => setForm({ ...form, aliquotaIcms: e.target.value })} />
               </div>
               <div style={{ gridColumn: 'span 4' }}>
                 <label style={labelStyle}>Alíquota IPI (%)</label>
-                <input type="number" min={0} max={100} step={0.01} style={inputStyle} placeholder="Ex: 7.5" value={form.aliquotaIpi}
+                <CampoDecimal min={0} max={100} step={0.01} style={inputStyle} placeholder="Ex: 7,5" value={form.aliquotaIpi}
                   onChange={e => setForm({ ...form, aliquotaIpi: e.target.value })} />
               </div>
               <div style={{ gridColumn: 'span 12', display: 'flex', alignItems: 'center', gap: 10 }}>

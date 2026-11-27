@@ -4,6 +4,7 @@ import type { ContaPagar } from './contasPagarService';
 const API = 'http://localhost:8080/api';
 
 export type SituacaoNota = 'PENDENTE' | 'CONFERIDA' | 'CANCELADA';
+export type TipoFrete = 'CIF' | 'FOB' | 'OUT'; // OUT = Outros
 
 // A Nota de Entrada NÃO tem ID: ela é identificada por Modelo + Série + Número + Fornecedor
 export interface NotaEntradaChave {
@@ -54,7 +55,7 @@ export interface NotaEntrada {
   fornecedor: { id: number; nome?: string; ativo?: boolean };
   dataEmissao: string;
   dataChegada?: string | null;
-  tipoFrete?: 'CIF' | 'FOB' | null;
+  tipoFrete?: TipoFrete | null;
   valorProdutos: number;
   valorFrete: number;
   valorSeguro: number;
@@ -87,7 +88,7 @@ export interface NotaEntradaItemRequest {
 export interface NotaEntradaRequest extends NotaEntradaChave {
   dataEmissao: string;
   dataChegada?: string;
-  tipoFrete?: 'CIF' | 'FOB';
+  tipoFrete?: TipoFrete;
   valorFrete: number;
   valorSeguro: number;
   outrasDespesas: number;
@@ -108,6 +109,9 @@ const caminho = (c: NotaEntradaChave) =>
 // Rota da tela de edição/visualização: a chave inteira vai na URL (não existe ID)
 export const caminhoTelaNota = (c: NotaEntradaChave) =>
   `/notas-entrada/${c.modelo}/${c.serie}/${c.numero}/${c.fornecedorId}`;
+
+// A mesma tela, aberta só para leitura pedindo o motivo do cancelamento
+export const caminhoCancelarNota = (c: NotaEntradaChave) => `${caminhoTelaNota(c)}?cancelar=1`;
 
 export const notaEntradaService = {
   listar:    () => axios.get<NotaEntradaResumo[]>(`${API}/notas-entrada`),

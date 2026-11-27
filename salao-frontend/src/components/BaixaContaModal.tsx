@@ -4,6 +4,7 @@ import axios from 'axios';
 import type { CalculoBaixa } from '../services/contasPagarService';
 import { labelStyle, modalOverlay, modalBox, btnPrimary, btnCancel, erroBanner } from '../styles/theme';
 import CampoData from './CampoData';
+import { num2 } from '../utils/itensCompra';
 
 // Data local (toISOString é UTC: à noite no Brasil já seria "amanhã" e o backend recusaria como futura)
 function hoje() {
@@ -17,7 +18,7 @@ function mensagemErro(e: unknown, padrao: string) {
   return padrao;
 }
 
-const brl = (v: number) => `R$ ${Number(v).toFixed(2)}`;
+const brl = (v: number) => `R$ ${num2(Number(v))}`;
 const dataBR = (iso: string) => iso.split('-').reverse().join('/');
 
 const linha: CSSProperties = { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', padding: '8px 0', borderBottom: '1px solid #F0E6DC', fontSize: 14, color: '#3D2B1F' };

@@ -24,12 +24,14 @@ public record ContasPagarResponseDTO(
         BigDecimal valorMulta,
         BigDecimal valorJuro,
         BigDecimal valorPago,
-        NotaInfo nota
+        NotaInfo nota,
+        AvulsaInfo avulsa
 ) {
     public record FornecedorInfo(Long id, String fornecedor) {}
     public record ParcelaInfo(Long id, Integer diasVencimento) {}
     public record FormaInfo(Long id, String formaPagamento) {}
     public record NotaInfo(Integer modelo, Integer serie, Integer numero) {}
+    public record AvulsaInfo(String modelo, String serie, String numero, LocalDate dataEmissao, Integer numeroParcela, Integer totalParcelas) {}
 
     public static ContasPagarResponseDTO from(ContasPagar c) {
         FornecedorInfo fornecedor = c.getFornecedor() != null
@@ -52,7 +54,9 @@ public record ContasPagarResponseDTO(
                 c.getPercentualDesconto(), c.getPercentualMulta(), c.getPercentualJuro(),
                 c.getValor().subtract(CalculoBaixa.percentual(c.getValor(), c.getPercentualDesconto())),
                 c.getValorDesconto(), c.getValorMulta(), c.getValorJuro(), c.getValorPago(),
-                c.veioDeNota() ? new NotaInfo(c.getNotaModelo(), c.getNotaSerie(), c.getNotaNumero()) : null
+                c.veioDeNota() ? new NotaInfo(c.getNotaModelo(), c.getNotaSerie(), c.getNotaNumero()) : null,
+                c.ehAvulsa() ? new AvulsaInfo(c.getAvulsaModelo(), c.getAvulsaSerie(), c.getAvulsaNumero(),
+                        c.getDataEmissao(), c.getNumeroParcela(), c.getTotalParcelas()) : null
         );
     }
 }

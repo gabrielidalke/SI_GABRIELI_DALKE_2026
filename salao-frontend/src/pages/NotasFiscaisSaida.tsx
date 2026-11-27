@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { notaFiscalSaidaService, type NotaFiscalSaida, type TransporteRequest } from '../services/notaFiscalSaidaService';
 import { th, td, inputStyle, labelStyle, card, modalOverlay, modalBox, btnPrimary, btnCancel, btnEdit, pageTitle, pageSubtitle, erroBanner } from '../styles/theme';
+import { num2 } from '../utils/itensCompra';
 
 const g12: CSSProperties = { display: 'grid', gridTemplateColumns: 'repeat(12, 1fr)', gap: 16, marginBottom: 20 };
 const EMPTY: TransporteRequest = { transportadoraNome: '', veiculoPlaca: '' };
@@ -66,7 +67,7 @@ export default function NotasFiscaisSaida() {
                 <td style={td}>{nf.serie || '—'}</td>
                 <td style={td}>{fmtData(nf.dataEmissao)}</td>
                 <td style={td}>{nf.cliente?.nome || '—'}</td>
-                <td style={{ ...td, color: '#C97B6B', fontWeight: 600 }}>R$ {Number(nf.valorTotal).toFixed(2)}</td>
+                <td style={{ ...td, color: '#C97B6B', fontWeight: 600 }}>R$ {num2(Number(nf.valorTotal))}</td>
                 <td style={td}>{nf.transportadoraNome || '—'}</td>
                 <td style={td}>{nf.veiculoPlaca || '—'}</td>
                 <td style={td}>

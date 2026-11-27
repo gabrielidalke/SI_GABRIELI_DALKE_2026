@@ -14,6 +14,7 @@ import { useItensCompra } from '../../utils/useItensCompra';
 import { calcularItem, descontoSalvo, despesasVazias, hojeISO, inteiroPositivo, valorDe, type Despesas } from '../../utils/itensCompra';
 import { inputStyle, labelStyle, card, pageTitle, pageSubtitle, erroBanner, btnPrimary, btnCancel } from '../../styles/theme';
 import CampoData from '../../components/CampoData';
+import { useAlteracoesPendentes } from '../../utils/alteracoesPendentes';
 
 const sel: CSSProperties = { ...inputStyle, cursor: 'pointer' };
 const g12: CSSProperties = { display: 'grid', gridTemplateColumns: 'repeat(12, 1fr)', gap: 16, marginBottom: 24 };
@@ -37,6 +38,7 @@ const textoValor = (v?: number | null) => (v ? String(v) : '');
 export default function PedidoCompraForm() {
   const params = useParams();
   const navigate = useNavigate();
+  const { sair, monitorar } = useAlteracoesPendentes(); // "Descartar alterações?" ao sair com algo alterado
   const topoRef = useRef<HTMLDivElement>(null);
 
   const isNovo = !params.modelo;
@@ -188,7 +190,7 @@ export default function PedidoCompraForm() {
   const sc = situacaoCfg[situacao ?? 'ABERTA'];
 
   return (
-    <div ref={topoRef} style={{ padding: 32, width: '100%', maxWidth: '100%', boxSizing: 'border-box' }}>
+    <div {...monitorar} ref={topoRef} style={{ padding: 32, width: '100%', maxWidth: '100%', boxSizing: 'border-box' }}>
       <div style={{ marginBottom: 32, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
         <div>
           <h2 style={pageTitle}>{somenteLeitura ? 'Pedido de Compra' : (isNovo ? 'Novo Pedido de Compra' : 'Editar Pedido de Compra')}</h2>
@@ -320,7 +322,7 @@ export default function PedidoCompraForm() {
               {salvando ? 'Salvando...' : 'Salvar'}
             </button>
           )}
-          <button onClick={() => navigate('/pedidos-compra')} style={btnCancel}>{somenteLeitura ? 'Fechar' : 'Cancelar'}</button>
+          <button onClick={() => sair(() => navigate('/pedidos-compra'))} style={btnCancel}>{somenteLeitura ? 'Fechar' : 'Cancelar'}</button>
         </div>
       </div>
 

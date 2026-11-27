@@ -97,6 +97,13 @@ public class CondicaoPagamentoService {
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
         if (soma.compareTo(BigDecimal.valueOf(100)) != 0)
             throw new RuntimeException("A soma dos percentuais das parcelas deve ser exatamente 100% (atual: " + soma + "%).");
+        // na ordem das parcelas, cada vencimento tem que ser depois do anterior (30, 60, 90...)
+        for (int i = 1; i < parcelas.size(); i++) {
+            Integer anterior = parcelas.get(i - 1).diasVencimento();
+            Integer atual = parcelas.get(i).diasVencimento();
+            if (anterior != null && atual != null && atual <= anterior)
+                throw new RuntimeException("Os dias das parcelas devem estar em ordem crescente.");
+        }
     }
 
     private CondicaoPagamento buscarEntidade(Long id) {
