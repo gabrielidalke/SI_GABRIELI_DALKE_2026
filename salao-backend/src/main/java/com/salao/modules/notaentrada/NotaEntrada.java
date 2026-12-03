@@ -20,11 +20,9 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @Builder
 public class NotaEntrada {
-
     @EmbeddedId
     private NotaEntradaId id;
 
-    // Somente leitura: a coluna fornecedor_id já faz parte da chave
     @ManyToOne
     @JoinColumn(name = "fornecedor_id", insertable = false, updatable = false)
     private Fornecedor fornecedor;
@@ -35,11 +33,9 @@ public class NotaEntrada {
     @Column(name = "data_chegada")
     private LocalDate dataChegada;
 
-    // CIF, FOB ou OUT (outros)
     @Column(name = "tipo_frete", length = 3)
     private String tipoFrete;
 
-    // Soma bruta dos produtos (quantidade x valor unitário), antes do desconto
     @Builder.Default
     @Column(name = "valor_produtos", nullable = false, precision = 12, scale = 2)
     private BigDecimal valorProdutos = BigDecimal.ZERO;
@@ -56,12 +52,10 @@ public class NotaEntrada {
     @Column(name = "outras_despesas", nullable = false, precision = 12, scale = 2)
     private BigDecimal outrasDespesas = BigDecimal.ZERO;
 
-    // Soma dos descontos dos itens
     @Builder.Default
     @Column(name = "valor_desconto", nullable = false, precision = 12, scale = 2)
     private BigDecimal valorDesconto = BigDecimal.ZERO;
 
-    // produtos - desconto + frete + seguro + outras despesas
     @Builder.Default
     @Column(name = "valor_total", nullable = false, precision = 12, scale = 2)
     private BigDecimal valorTotal = BigDecimal.ZERO;
@@ -70,7 +64,6 @@ public class NotaEntrada {
     @JoinColumn(name = "condicao_pagamento_id")
     private CondicaoPagamento condicaoPagamento;
 
-    // Sugerida pela condição de pagamento (forma da 1ª parcela), mas pode ser trocada na nota
     @ManyToOne
     @JoinColumn(name = "forma_pagamento_id")
     private FormaPagamento formaPagamento;
@@ -85,8 +78,6 @@ public class NotaEntrada {
     @Column(length = 500)
     private String observacoes;
 
-    // PENDENTE (editável/excluível/confirmável), CONFERIDA (efetivada; só leitura) ou CANCELADA (desfeita, com motivo).
-    // Nasce sempre PENDENTE.
     @Builder.Default
     @Column(nullable = false, length = 10)
     private String situacao = "PENDENTE";
@@ -97,7 +88,6 @@ public class NotaEntrada {
     @Column(name = "cancelado_em")
     private LocalDateTime canceladoEm;
 
-    // Pedido de Compra de origem (opcional): os três campos juntos, ou nenhum
     @Column(name = "pedido_numero")
     private Integer pedidoNumero;
 

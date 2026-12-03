@@ -12,7 +12,6 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class FuncionarioService {
-
     private final FuncionarioRepository repository;
     private final FuncaoService funcaoService;
     private final CidadeRepository cidadeRepository;
@@ -64,7 +63,6 @@ public class FuncionarioService {
         f.setEmail(dto.email());
         f.setTelefone(dto.telefone());
         f.setCpfCnpj(documento);
-        // RG para pessoa física; Inscrição Estadual para jurídica
         f.setRg(TipoPessoa.soSeFisica(tipo, dto.rg()));
         f.setInscricaoEstadual(TipoPessoa.soSeJuridica(tipo, dto.inscricaoEstadual()));
         f.setFuncao(funcao);
@@ -78,18 +76,15 @@ public class FuncionarioService {
         f.setComplemento(dto.complemento());
         f.setBairro(dto.bairro());
         f.setCep(dto.cep());
-        // a cidade vinha da tela mas não era gravada
         f.setCidade(dto.cidadeId() != null
                 ? cidadeRepository.findById(dto.cidadeId()).orElseThrow(() -> new RuntimeException("Cidade não encontrada"))
                 : null);
-        // sem salário informado, vale o salário base da função
         f.setSalario(dto.salario() != null ? dto.salario() : funcao.getSalarioBase());
         f.setPercentualComissao(dto.percentualComissao() != null ? dto.percentualComissao() : BigDecimal.ZERO);
         f.setObservacao(dto.observacao());
     }
 
     private void validarDatas(java.time.LocalDate nascimento, java.time.LocalDate admissao, java.time.LocalDate demissao) {
-        // CLT: idade mínima para trabalhar é 16 anos (fora jovem aprendiz)
         if (nascimento != null && admissao != null && nascimento.plusYears(16).isAfter(admissao))
             throw new RuntimeException("Funcionário precisa ter pelo menos 16 anos na data de admissão.");
         if (demissao != null && admissao != null && demissao.isBefore(admissao))

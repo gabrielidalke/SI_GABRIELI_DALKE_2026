@@ -8,12 +8,10 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Map;
 
-// A chave do pedido aparece na URL na ordem Modelo / Série / Número / Fornecedor
 @RestController
 @RequestMapping("/api/pedidos-compra")
 @RequiredArgsConstructor
 public class PedidoCompraController {
-
     private final PedidoCompraService service;
 
     @GetMapping

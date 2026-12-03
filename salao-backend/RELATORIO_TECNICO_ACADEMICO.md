@@ -26,9 +26,9 @@
   - `spring-boot-starter-data-jpa-test`, `-validation-test`, `-webmvc-test` (escopo teste)
 - **Persistência/ORM**: Spring Data JPA + Hibernate
 - **Banco de dados**: PostgreSQL (driver `org.postgresql:postgresql`, escopo runtime)
-- **Migrações**: Flyway (`flyway-core` + `flyway-database-postgresql`) presente
-  no `pom.xml`, porém **desabilitado** em `application.properties`
-  (`spring.flyway.enabled=false`)
+- **Criação do banco**: manual, pelos scripts `schema.sql` (estrutura) e
+  `dados_iniciais.sql` (países, estados, cidades e cadastros básicos); não há
+  ferramenta de migração automática
 - **Estratégia de schema**: `spring.jpa.hibernate.ddl-auto=validate` — o
   Hibernate apenas valida se o schema já existente é compatível com as
   entidades; não cria nem altera tabelas automaticamente
@@ -106,37 +106,9 @@ documentadas em detalhe nas seções seguintes):
 ### 1.3 Módulos vs. tabelas (visão de banco de dados)
 
 O banco é PostgreSQL, referenciado por `spring.datasource.url` como
-`salao_db`. Como o Flyway está desabilitado e `ddl-auto=validate`, as tabelas
-precisam existir previamente por fora do versionamento (schema.sql legado ou
-ajuste manual). Migrations Flyway existentes (não executadas
-automaticamente): `V10` a `V33` (paises, estados, cidades, agendamentos,
-formas/condições de pagamento, parcelas, fornecedores, contas a
-pagar/receber, ncm_sh, compras/itens, notas fiscais de entrada, vendas/itens,
-notas fiscais de saída e de serviço).
-
-**Divergências conhecidas entre migrations SQL e entidades JPA atuais**
-(relevantes para a documentação, pois representam débito técnico real do
-projeto):
-1. Tabelas `marcas` e `unidades_medida` (e colunas `produtos.marca_id` /
-   `produtos.unidade_medida_id`) são usadas pelas entidades JPA mas **não
-   têm script SQL de criação** em nenhuma migration.
-2. `V10__create_paises.sql` cria a coluna `pais`, mas a entidade `Pais` usa a
-   coluna `nome` — divergência de nome de coluna. Mesmo padrão de
-   divergência de nomes de timestamp (`data_criacao`/`data_atualizacao` vs.
-   `criado_em`/`atualizado_em`) se repete em `estados` e `cidades`; `cidades`
-   também não tem `codigo_ibge` na migration.
-3. `V22__create_fornecedores.sql` cria apenas `id, fornecedor, ativo` e
-   timestamps — sem `cpf_cnpj`, `endereco`, `bairro`, `cep`, `fone`,
-   `inscricao_estadual`, `cidade_id` e `condicao_pagamento_id`, todos usados
-   pela entidade `Fornecedor` atual.
-4. `V20__create_condicoes_pagamento.sql` **não cria a coluna `juro`**,
-   adicionada recentemente à entidade `CondicaoPagamento` (alteração ainda
-   não commitada). `V21__create_parcelas.sql` cria apenas `numero_dias`,
-   enquanto a entidade `Parcela` atual usa dois campos separados,
-   `numero_parcela` e `dias_vencimento` (alteração recente, sem migration
-   correspondente) — a aplicação falhará em runtime contra um banco criado
-   estritamente a partir dessas migrations até que sejam corrigidas/uma nova
-   migration seja criada.
+`salao_db`. Como `ddl-auto=validate`, as tabelas precisam existir antes de
+subir o backend: são criadas manualmente com `schema.sql` e preenchidas com
+os dados iniciais de `dados_iniciais.sql`.
 
 ---
 
@@ -1605,12 +1577,6 @@ Componentes transversais de suporte (não são módulos de domínio):
 - Alguns módulos (`Categoria`, `Cliente`, `Funcionario`, `Servico`) expõem a
   **entidade JPA diretamente** pela API REST em vez de um Response DTO,
   divergindo do padrão predominante nos demais 17 módulos.
-- Há **divergências entre as migrations Flyway existentes e as entidades
-  JPA atuais** (campos `juro`, `numero_parcela`, `dias_vencimento`,
-  colunas de `fornecedores`, tabelas `marcas`/`unidades_medida`) — como o
-  Flyway está desabilitado e o Hibernate está em modo `validate`, essas
-  divergências só não quebram a aplicação porque o schema real do banco em
-  uso não é gerado a partir dessas migrations.
 - Nenhuma integração de estoque (Produto.quantidade) com Compra/Venda, nem
   geração automática de Contas a Pagar/Receber a partir da validação de
   Compra/Venda — ambos os fluxos são inteiramente manuais e desacoplados.

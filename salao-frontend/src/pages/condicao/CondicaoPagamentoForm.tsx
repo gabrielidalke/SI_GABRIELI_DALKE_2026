@@ -18,9 +18,6 @@ interface ParcelaLocal {
   formaPagamentoId: number;
 }
 
-// Multa/juro/desconto/percentual ficam como texto enquanto editados: guardar já como number
-// faz o React reescrever o valor a cada tecla (o "." do decimal some assim que é digitado,
-// "2.5" vira "2" na hora), e a única forma confiável de mudar o valor passa a ser a setinha.
 interface FormLocal {
   condicao: string;
   multa: string;
@@ -34,16 +31,12 @@ const newKey = () => ++_keyCounter;
 
 const MAX_PARCELAS = 60;
 
-// 100% dividido igualmente com 2 casas; a última parcela fica com o que sobrar do arredondamento
-// (3 parcelas = 33,33 + 33,33 + 33,34)
 const dividirPercentual = (n: number): string[] => {
   const base = Math.floor(10000 / n) / 100;
   const ultima = Math.round((100 - base * (n - 1)) * 100) / 100;
   return Array.from({ length: n }, (_, i) => String(i === n - 1 ? ultima : base));
 };
 
-// Monta n parcelas: as que já existem mantêm dias e forma; as novas seguem o mesmo intervalo de dias
-// (30, 60, 90...) e a forma de pagamento da parcela anterior. O percentual é sempre redividido.
 const gerarParcelas = (atuais: ParcelaLocal[], n: number): ParcelaLocal[] => {
   const percentuais = dividirPercentual(n);
   const lista: ParcelaLocal[] = [];
@@ -89,8 +82,8 @@ const EMPTY: FormLocal = {
 };
 
 interface Props {
-  embutido?: boolean;                        // aberta dentro de outra tela (fornecedor, cliente, nota)
-  onSalvo?: (c: CondicaoPagamento) => void;  // devolve a condição criada para já ficar selecionada
+  embutido?: boolean;
+  onSalvo?: (c: CondicaoPagamento) => void;
   onCancelar?: () => void;
 }
 
@@ -98,10 +91,10 @@ export default function CondicaoPagamentoForm({ embutido = false, onSalvo, onCan
   const { id: idRota } = useParams();
   const id = embutido ? undefined : idRota;
   const navigate = useNavigate();
-  const { sair, monitorar } = useAlteracoesPendentes(); // "Descartar alterações?" ao sair com algo alterado
+  const { sair, monitorar } = useAlteracoesPendentes();
   const [form, setForm] = useState<FormLocal>(EMPTY);
   const [parcelas, setParcelas] = useState<ParcelaLocal[]>([]);
-  const [numParcelas, setNumParcelas] = useState(''); // texto do campo; as linhas só mudam com um número válido
+  const [numParcelas, setNumParcelas] = useState('');
   const [erro, setErro] = useState('');
 
   useEffect(() => {
@@ -154,7 +147,6 @@ export default function CondicaoPagamentoForm({ embutido = false, onSalvo, onCan
       const primeira = prev[0]?._key === key;
       return prev.map(p => {
         if (p._key === key) return { ...p, ...changes };
-        // a forma escolhida na 1ª parcela vale também para as parcelas que ainda estão sem forma
         if (primeira && changes.formaPagamentoId && !p.formaPagamentoId) return { ...p, formaPagamentoId: changes.formaPagamentoId };
         return p;
       });
@@ -224,7 +216,6 @@ export default function CondicaoPagamentoForm({ embutido = false, onSalvo, onCan
           </p>
         )}
 
-        {/* Linha 1 */}
         <div style={g12}>
           <div style={{ gridColumn: 'span 2' }}>
             <label style={labelStyle}>Código</label>
@@ -264,7 +255,6 @@ export default function CondicaoPagamentoForm({ embutido = false, onSalvo, onCan
           <div style={{ gridColumn: 'span 1' }} />
         </div>
 
-        {/* Linha 2 */}
         <div style={g12}>
           <div style={{ gridColumn: 'span 2' }}>
             <label style={labelStyle}>Desconto % (em dia)</label>
@@ -282,7 +272,6 @@ export default function CondicaoPagamentoForm({ embutido = false, onSalvo, onCan
           </p>
         </div>
 
-        {/* Seção Parcelas */}
         <div style={{ borderBottom: '1px solid #E8D5CC', paddingBottom: 8, marginBottom: 12, marginTop: 8 }}>
           <h3 style={{ fontFamily: 'Playfair Display, serif', fontSize: 16, color: '#3D2B1F', margin: 0, fontWeight: 600 }}>
             Parcelas

@@ -14,7 +14,6 @@ import java.util.stream.Collectors;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
-
     @ExceptionHandler(RuntimeException.class)
     public ResponseEntity<Map<String, String>> handleRuntimeException(RuntimeException ex) {
         return resposta(HttpStatus.BAD_REQUEST, ex.getMessage());
@@ -28,8 +27,6 @@ public class GlobalExceptionHandler {
         return resposta(HttpStatus.BAD_REQUEST, mensagem.isBlank() ? "Dados inválidos." : mensagem);
     }
 
-    // Chave duplicada ou registro ainda vinculado a outros dados (a regra de negócio é checada antes,
-    // isto é a rede de segurança do banco, inclusive para duas requisições simultâneas)
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<Map<String, String>> handleIntegridade(DataIntegrityViolationException ex) {
         String causa = ex.getMostSpecificCause().getMessage();

@@ -7,7 +7,6 @@ import { num2 } from '../utils/itensCompra';
 
 interface Props {
   value: number | null;
-  // na condição recém-cadastrada vem também o objeto (para a tela que guarda a própria lista de condições)
   onChange: (id: number | null, criada?: CondicaoPagamento) => void;
   disabled?: boolean;
   placeholder?: string;
@@ -16,7 +15,6 @@ interface Props {
 const todas = () => condicaoPagamentoService.listar().then(r => r.data);
 const ativas = () => todas().then(l => l.filter(c => c.ativo !== false));
 
-// Condição de pagamento no padrão "Buscar ...": lista com pesquisa e "+ Nova Condição" sem sair da tela
 export default function CampoCondicaoPagamento({ value, onChange, disabled, placeholder = 'Clique para buscar a condição' }: Props) {
   const [condicoes, setCondicoes] = useState<CondicaoPagamento[]>([]);
   const criadas = useRef(new Set<number>());

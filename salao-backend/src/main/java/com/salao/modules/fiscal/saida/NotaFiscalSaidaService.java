@@ -18,7 +18,6 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class NotaFiscalSaidaService {
-
     private final NotaFiscalSaidaRepository repository;
     private final ContasReceberRepository contasReceberRepository;
     private final MovimentacaoEstoqueService movimentacaoEstoqueService;
@@ -54,7 +53,6 @@ public class NotaFiscalSaidaService {
     private void gerarContasReceber(Venda venda, NotaFiscalSaida nota) {
         var condicao = venda.getCondicaoPagamento();
         List<Parcela> parcelas = condicao != null ? condicao.getParcelas() : null;
-        // Termos copiados para cada conta; valem na baixa (desconto até o vencimento, multa/juro depois)
         BigDecimal desconto = condicao != null ? condicao.getDesconto() : BigDecimal.ZERO;
         BigDecimal multa = condicao != null ? condicao.getMulta() : BigDecimal.ZERO;
         BigDecimal juro = condicao != null ? condicao.getJuro() : BigDecimal.ZERO;

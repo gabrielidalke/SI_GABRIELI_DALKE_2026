@@ -3,7 +3,6 @@ package com.salao.modules.notaentrada;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
-// Linha da listagem (sem os itens)
 public record NotaEntradaResumoDTO(
         Integer modelo,
         Integer serie,

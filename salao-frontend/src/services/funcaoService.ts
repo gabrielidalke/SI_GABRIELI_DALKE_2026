@@ -2,7 +2,6 @@ import axios from 'axios';
 
 const API = 'http://localhost:8080/api';
 
-// Função/cargo do funcionário com o salário base
 export interface Funcao {
   id: number;
   funcao: string;

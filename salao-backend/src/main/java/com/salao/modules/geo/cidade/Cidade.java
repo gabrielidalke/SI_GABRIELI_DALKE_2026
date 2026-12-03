@@ -16,7 +16,6 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @Builder
 public class Cidade {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -29,7 +28,7 @@ public class Cidade {
     private String codigoIbge;
 
     @Column(length = 3)
-    private String ddd; // código de discagem da região (45)
+    private String ddd;
 
     @ManyToOne
     @JoinColumn(name = "estado_id")

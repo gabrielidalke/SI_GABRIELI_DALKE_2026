@@ -3,9 +3,9 @@ import type { CSSProperties } from 'react';
 import { inputStyle } from '../styles/theme';
 
 interface Props {
-  value: string;               // data ISO (aaaa-mm-dd) ou '' — é o que o formulário guarda
+  value: string;
   onChange: (iso: string) => void;
-  min?: string;                // ISO; só limita o calendário (as mensagens de regra ficam no formulário)
+  min?: string;
   max?: string;
   disabled?: boolean;
   style?: CSSProperties;
@@ -13,7 +13,6 @@ interface Props {
 
 const isoParaBR = (iso: string) => (/^\d{4}-\d{2}-\d{2}$/.test(iso) ? iso.split('-').reverse().join('/') : '');
 
-// "dd/mm/aaaa" -> ISO, só se a data existir de verdade (31/02 ou 29/02 fora de ano bissexto não passam)
 const brParaIso = (texto: string): string | null => {
   const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(texto);
   if (!m) return null;
@@ -23,7 +22,6 @@ const brParaIso = (texto: string): string | null => {
   return `${aaaa}-${mm}-${dd}`;
 };
 
-// Só dígitos, com as barras colocadas sozinhas: 01102026 -> 01/10/2026
 const mascara = (texto: string) => {
   const n = texto.replace(/\D/g, '').slice(0, 8);
   if (n.length <= 2) return n;
@@ -31,14 +29,11 @@ const mascara = (texto: string) => {
   return `${n.slice(0, 2)}/${n.slice(2, 4)}/${n.slice(4)}`;
 };
 
-// Campo de data sempre no padrão brasileiro dd/mm/aaaa: o <input type="date"> segue o idioma do
-// navegador/Windows (em inglês mostra mm/dd/yyyy). Dá para digitar ou abrir o calendário no 📅.
 export default function CampoData({ value, onChange, min, max, disabled, style }: Props) {
   const calendario = useRef<HTMLInputElement>(null);
   const [texto, setTexto] = useState(isoParaBR(value));
   const [valorAnterior, setValorAnterior] = useState(value);
 
-  // a data mudou por fora (carregou a nota, escolheu no calendário): mostra a nova
   if (value !== valorAnterior) {
     setValorAnterior(value);
     setTexto(isoParaBR(value));
@@ -67,7 +62,6 @@ export default function CampoData({ value, onChange, min, max, disabled, style }
         type="text" inputMode="numeric" placeholder="dd/mm/aaaa" maxLength={10}
         value={texto} disabled={disabled}
         onChange={e => digitado(e.target.value)}
-        // saiu do campo com a data pela metade: volta para a última data válida
         onBlur={() => { if (incompleto) setTexto(isoParaBR(value)); }}
         style={{ ...inputStyle, paddingRight: 40, borderColor: incompleto ? '#E57373' : '#E8D5CC' }}
       />
@@ -78,7 +72,6 @@ export default function CampoData({ value, onChange, min, max, disabled, style }
         }}>
         📅
       </button>
-      {/* calendário nativo escondido: só a janelinha de escolher a data aparece */}
       <input ref={calendario} type="date" tabIndex={-1} aria-hidden="true" value={value} min={min} max={max} disabled={disabled}
         onChange={e => { setValorAnterior(e.target.value); setTexto(isoParaBR(e.target.value)); onChange(e.target.value); }}
         style={{ position: 'absolute', right: 6, bottom: 0, width: 1, height: 1, opacity: 0, pointerEvents: 'none', border: 'none', padding: 0 }}

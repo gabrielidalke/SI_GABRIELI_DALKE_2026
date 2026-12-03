@@ -36,8 +36,7 @@ STACK - BACKEND (salao-backend)
 - Spring Boot 4.0.5 (spring-boot-starter-data-jpa, -validation, -webmvc)
 - Hibernate/JPA como ORM
 - PostgreSQL (driver org.postgresql)
-- Flyway (presente no pom.xml, mas DESABILITADO - spring.flyway.enabled=false;
-  schema mantido manualmente)
+- Banco criado manualmente (schema.sql + dados_iniciais.sql), sem ferramenta de migracao
 - Lombok (@Data, @Builder, etc. - reduz boilerplate de getters/setters/construtores)
 - Maven (build, via mvnw)
 

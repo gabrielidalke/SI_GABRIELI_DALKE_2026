@@ -7,7 +7,6 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
-// Nota de Saída e Nota de Serviço (frete, seguro, outras despesas, data de saída e transportadora só valem na de saída)
 public record DocumentoSaidaRequestDTO(
         @NotBlank(message = "Informe número, série e modelo.")
         @Pattern(regexp = "\\d{1,3}", message = "Modelo deve ter só números (até 3 dígitos).") String modelo,
@@ -34,6 +33,6 @@ public record DocumentoSaidaRequestDTO(
             @NotNull(message = "Informe o valor unitário.")
             @PositiveOrZero(message = "Informe o valor unitário.") BigDecimal valorUnitario,
             BigDecimal descontoPercentual,
-            BigDecimal descontoUnitario // R$ por unidade; quando vem, manda sobre o percentual
+            BigDecimal descontoUnitario
     ) {}
 }

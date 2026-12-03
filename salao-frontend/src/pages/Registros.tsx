@@ -12,7 +12,6 @@ const corAcao: Record<string, [string, string]> = {
 };
 const sel: CSSProperties = { ...inputStyle, cursor: 'pointer', width: 'auto', minWidth: 220 };
 
-// "2026-11-06T14:03:22.123" -> "06/11/2026 14:03:22"
 const dataHoraBR = (iso: string) => {
   const [data, hora = ''] = iso.split('T');
   return `${data.split('-').reverse().join('/')} ${hora.slice(0, 8)}`;

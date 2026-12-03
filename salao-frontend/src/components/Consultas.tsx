@@ -22,9 +22,6 @@ import { useAlteracoesPendentes } from '../utils/alteracoesPendentes';
 import { fmt, num2 } from '../utils/itensCompra';
 import { inputStyle, labelStyle, erroBanner, btnPrimary, btnCancel } from '../styles/theme';
 
-// Consultas dos cadastros no padrão "Buscar Transportadora": campo + lupa, lista com pesquisa e "+ Novo".
-// Todas recebem o id escolhido (value) e devolvem o id e o registro (onChange).
-
 type Id = number | '' | null | undefined;
 
 interface ConsultaProps<T> {
@@ -32,14 +29,12 @@ interface ConsultaProps<T> {
   onChange: (id: number | null, item?: T) => void;
   disabled?: boolean;
   placeholder?: string;
-  semNovo?: boolean;     // esconde o "+ Novo" (só consulta)
-  semLimpar?: boolean;   // esconde o ✕
+  semNovo?: boolean;
+  semLimpar?: boolean;
 }
 
 const ativos = <T extends { ativo?: boolean }>(lista: T[]) => lista.filter(x => x.ativo !== false);
 
-// Lista completa só para mostrar o nome do registro escolhido (mesmo que hoje esteja inativo);
-// a janela de consulta busca de novo, só os ativos
 function useRotulos<T extends { id?: number }>(listar: () => Promise<T[]>) {
   const [lista, setLista] = useState<T[]>([]);
   useEffect(() => { listar().then(setLista).catch(() => setLista([])); }, [listar]);
@@ -74,8 +69,6 @@ const estadosAtivos = () => todosEstados().then(ativos);
 const cidadesAtivas = () => todasCidades().then(ativos);
 
 const forte = (t: string) => <strong>{t}</strong>;
-
-// ------------------------------------------------------------------ Categoria / Marca / Unidade / NCM
 
 export function ConsultaCategoria({ value, onChange, disabled, placeholder, semNovo, semLimpar }: ConsultaProps<Categoria>) {
   const { lista, incluir } = useRotulos(todasCategorias);
@@ -168,8 +161,6 @@ export function ConsultaNcm({ value, onChange, disabled, placeholder, semNovo, s
   );
 }
 
-// ------------------------------------------------------------------ Forma de Pagamento / Classificação / Função
-
 export function ConsultaFormaPagamento({ value, onChange, disabled, placeholder, semNovo, semLimpar }: ConsultaProps<FormaPagamento>) {
   const { lista, incluir } = useRotulos(todasFormas);
   const escolher = (f: FormaPagamento) => { incluir(f); onChange(f.id, f); };
@@ -229,8 +220,6 @@ export function ConsultaFuncao({ value, onChange, disabled, placeholder, semNovo
       )} />
   );
 }
-
-// ------------------------------------------------------------------ País / Estado / Cidade
 
 export function ConsultaPais({ value, onChange, disabled, placeholder, semNovo, semLimpar }: ConsultaProps<Pais>) {
   const { lista, incluir } = useRotulos(todosPaises);
@@ -323,8 +312,6 @@ export function ConsultaCidade({ value, onChange, disabled, placeholder, semNovo
   );
 }
 
-// ------------------------------------------------------------------ Produto / Serviço
-
 interface ConsultaProdutoProps extends ConsultaProps<Produto> {
   mostrarEstoque?: boolean;
 }
@@ -374,13 +361,11 @@ export function ConsultaServico({ value, onChange, disabled, placeholder, semNov
   );
 }
 
-// ------------------------------------------------------------------ cadastro rápido de Produto (usado na consulta de produto)
-
 const g12: CSSProperties = { display: 'grid', gridTemplateColumns: 'repeat(12, 1fr)', gap: 16, marginBottom: 16 };
 const tituloModal: CSSProperties = { fontFamily: 'Playfair Display, serif', fontSize: 20, color: '#3D2B1F', margin: '0 0 20px' };
 
 export function NovoProdutoModal({ onSalvo, onFechar }: { onSalvo: (p: Produto) => void; onFechar: () => void }) {
-  const { sair, monitorar } = useAlteracoesPendentes(); // "Descartar alterações?" ao sair com algo alterado
+  const { sair, monitorar } = useAlteracoesPendentes();
   const [form, setForm] = useState({
     nome: '', categoriaId: null as number | null, marcaId: null as number | null, unidadeMedidaId: null as number | null,
     ncmShId: null as number | null, precoVenda: '', precoCusto: '',

@@ -35,20 +35,16 @@ import { num2 } from '../../utils/itensCompra';
 
 const sel: CSSProperties = { ...inputStyle, cursor: 'pointer' };
 const g12: CSSProperties = { display: 'grid', gridTemplateColumns: 'repeat(12, 1fr)', gap: 16, marginBottom: 24 };
-// Modelo | Série | Nº da NF | Cód. | Fornecedor | CPF/CNPJ
 const linhaChave: CSSProperties = {
   display: 'grid', gap: 16, marginBottom: 16,
   gridTemplateColumns: 'minmax(70px,0.8fr) minmax(70px,0.8fr) minmax(100px,1.2fr) minmax(60px,0.6fr) minmax(220px,3.4fr) minmax(170px,1.7fr)',
 };
-// Emissão | Entrada
 const linhaDatas: CSSProperties = { display: 'grid', gap: 16, marginBottom: 8, gridTemplateColumns: 'minmax(160px,220px) minmax(160px,220px)' };
 const somenteExibicao: CSSProperties = { ...inputStyle, backgroundColor: '#F5F0ED', color: '#8B6E63' };
 const valorFechamento: CSSProperties = { ...somenteExibicao, textAlign: 'right', fontWeight: 600, color: '#3D2B1F' };
 const dicaErro: CSSProperties = { fontSize: 11, color: '#721C24', marginTop: 4, marginBottom: 0 };
 const dica: CSSProperties = { fontSize: 11, color: '#8B6E63', marginTop: 4, marginBottom: 0 };
 const aviso: CSSProperties = { backgroundColor: '#FFF3CD', color: '#856404', padding: '10px 14px', borderRadius: 8, fontSize: 13 };
-// Num salão a compra vem direto pela Nota de Entrada: a busca de Pedido de Compra fica escondida (a tela continua
-// existindo; troque para true para voltar a oferecer o vínculo em notas novas)
 const OFERECER_PEDIDO_COMPRA = false;
 
 const SectionHeader = ({ label }: { label: string }) => (
@@ -69,14 +65,13 @@ const TIPOS_FRETE: { valor: TipoFrete; rotulo: string }[] = [
 
 interface Parcelas {
   linhas: ParcelaPrevia[];
-  assinatura: string; // condição|total|emissão usados no cálculo: se mudar, a prévia ficou velha
+  assinatura: string;
 }
 
 export default function NotaEntradaForm() {
   const params = useParams();
   const navigate = useNavigate();
-  const { sair, monitorar } = useAlteracoesPendentes(); // "Descartar alterações?" ao sair com algo alterado
-  // a lista de notas só tem "Cancelar": ele abre a nota só para leitura, pedindo o motivo
+  const { sair, monitorar } = useAlteracoesPendentes();
   const [busca] = useSearchParams();
   const modoCancelamento = !!params.modelo && busca.get('cancelar') === '1';
   const topoRef = useRef<HTMLDivElement>(null);
@@ -87,30 +82,26 @@ export default function NotaEntradaForm() {
     numero: Number(params.numero), fornecedorId: Number(params.fornecedorId),
   };
 
-  // chave da nota
   const [chave, setChave] = useState({ modelo: '', serie: '', numero: '' });
   const [fornecedor, setFornecedor] = useState<{ id: number; nome: string; cpfCnpj?: string } | null>(null);
   const [chaveValidada, setChaveValidada] = useState(false);
   const [erroChave, setErroChave] = useState('');
   const [validando, setValidando] = useState(false);
 
-  // popups
   const [buscandoPedido, setBuscandoPedido] = useState(false);
   const [buscandoFornecedor, setBuscandoFornecedor] = useState(false);
   const [cadastrandoFornecedor, setCadastrandoFornecedor] = useState(false);
   const [cadastrandoTransportadora, setCadastrandoTransportadora] = useState(false);
   const [buscandoTransportadora, setBuscandoTransportadora] = useState(false);
 
-  // pedido de compra (opcional)
   const [pedido, setPedido] = useState<PedidoRef | null>(null);
-  const [dataPedido, setDataPedido] = useState(''); // a emissão da nota não pode ser anterior a ela
+  const [dataPedido, setDataPedido] = useState('');
   const [avisoPedido, setAvisoPedido] = useState('');
 
   const [form, setForm] = useState({
     dataEmissao: '', dataChegada: '',
     condicaoPagamentoId: '' as number | '', formaPagamentoId: '' as number | '', observacoes: '',
     tipoFrete: 'CIF' as TipoFrete,
-    // situação com que a nota é salva: Conferida = salva e confirma (estoque + contas a pagar)
     situacaoAlvo: 'CONFERIDA' as 'PENDENTE' | 'CONFERIDA',
   });
   const [transportadora, setTransportadora] = useState<{ id: number; nome: string } | null>(null);
@@ -123,7 +114,6 @@ export default function NotaEntradaForm() {
   const [condicoes, setCondicoes] = useState<CondicaoPagamento[]>([]);
   const [formas, setFormas] = useState<FormaPagamento[]>([]);
   const lista = useItensCompra(produtos);
-  // regra da nota: depois que ela tem produtos, a chave não pode mais ser trocada
   const podeTrocarChave = isNovo && chaveValidada && lista.itens.length === 0;
 
   const [parcelas, setParcelas] = useState<Parcelas | null>(null);
@@ -134,7 +124,6 @@ export default function NotaEntradaForm() {
   const [situacao, setSituacao] = useState<SituacaoNota | null>(null);
   const [motivoCancelamento, setMotivoCancelamento] = useState('');
   const [motivoNovo, setMotivoNovo] = useState('');
-  // contas a pagar geradas pela confirmação (a nota conferida mostra e permite pagar)
   const [contasNota, setContasNota] = useState<ContaPagar[]>([]);
   const [contaEmBaixa, setContaEmBaixa] = useState<ContaPagar | null>(null);
   const [erro, setErro] = useState('');
@@ -143,7 +132,6 @@ export default function NotaEntradaForm() {
 
   const cancelada = situacao === 'CANCELADA';
   const somenteLeitura = situacao === 'CONFERIDA' || cancelada || modoCancelamento;
-  // depois de gerar as parcelas a nota fica travada; só remover um produto destrava (e descarta as parcelas)
   const parcelasGeradas = parcelas != null && !somenteLeitura;
   const formLiberado = chaveValidada && !somenteLeitura && !parcelasGeradas;
   const hoje = hojeISO();
@@ -153,7 +141,6 @@ export default function NotaEntradaForm() {
     topoRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  // limpa o erro ao editar, para uma mensagem antiga não ficar na tela
   const setCampo = (changes: Partial<typeof form>) => {
     setForm(prev => ({ ...prev, ...changes }));
     setErro('');
@@ -177,7 +164,7 @@ export default function NotaEntradaForm() {
     if (!fornecedor || fornecedor.cpfCnpj !== undefined) return;
     fornecedorService.buscar(fornecedor.id)
       .then(r => setFornecedor(prev => (prev && prev.id === r.data.id ? { ...prev, cpfCnpj: r.data.cpfCnpj ?? '' } : prev)))
-      .catch(() => { /* sem o documento a nota continua funcionando */ });
+      .catch(() => { });
   }, [fornecedor]);
 
   useEffect(() => {
@@ -193,7 +180,7 @@ export default function NotaEntradaForm() {
       if (n.pedido) {
         pedidoCompraService.buscar({ ...n.pedido, fornecedorId: n.fornecedor.id })
           .then(p => setDataPedido(p.data.dataPedido))
-          .catch(() => { /* sem a data, o servidor ainda valida ao salvar */ });
+          .catch(() => { });
       }
       setForm({
         dataEmissao: n.dataEmissao, dataChegada: n.dataChegada ?? '',
@@ -219,7 +206,6 @@ export default function NotaEntradaForm() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params.modelo, params.serie, params.numero, params.fornecedorId]);
 
-  // Depois de pagar ou cancelar uma conta: busca a nota de novo para atualizar a lista
   const recarregarContas = async () => {
     if (!chaveEdicao) return;
     try { setContasNota((await notaEntradaService.buscar(chaveEdicao)).data.contasPagar ?? []); }
@@ -231,8 +217,6 @@ export default function NotaEntradaForm() {
     try { await contasPagarService.cancelar(c.id); await recarregarContas(); }
     catch (e) { setErro(mensagemDeErro(e, 'Erro ao cancelar a conta.')); }
   };
-
-  // ------------------------------------------------------------------ chave
 
   const validarChave = async (forn = fornecedor) => {
     setErroChave('');
@@ -261,21 +245,18 @@ export default function NotaEntradaForm() {
 
   const chavePreenchida = () => inteiroPositivo(chave.modelo) && inteiroPositivo(chave.serie) && inteiroPositivo(chave.numero);
 
-  // Forma de pagamento cadastrada na condição (a da 1ª parcela); a pessoa pode trocar depois
   const formaDaCondicao = (id: number | '', lista: CondicaoPagamento[] = condicoes): number | '' => {
     const parcelas = lista.find(c => c.id === id)?.parcelas ?? [];
     const primeira = [...parcelas].sort((a, b) => a.numeroParcela - b.numeroParcela)[0];
     return primeira?.formaPagamento?.id ?? '';
   };
 
-  // condição recém-cadastrada no "+ Nova" entra na lista da nota antes de sugerir a forma de pagamento
   const escolherCondicao = (id: number | '', criada?: CondicaoPagamento) => {
     const lista = criada ? [...condicoes, criada] : condicoes;
     if (criada) setCondicoes(lista);
     setCampo({ condicaoPagamentoId: id, formaPagamentoId: formaDaCondicao(id, lista) });
   };
 
-  // A condição de pagamento é sugerida (pelo fornecedor ou pelo pedido) só se a pessoa não escolheu outra
   const sugerirCondicao = (id: number | undefined, de: 'fornecedor' | 'pedido') => {
     if (id == null) return;
     if (form.condicaoPagamentoId === '' || form.condicaoPagamentoId === origemCondicao?.id) {
@@ -295,8 +276,6 @@ export default function NotaEntradaForm() {
 
   const trocarChave = () => { setChaveValidada(false); setErroChave(''); };
 
-  // produto escolhido na consulta (ou cadastrado pelo "+ Novo Produto" dela): o que ainda não está na lista
-  // da nota entra nela, com o preço de custo sugerido
   const escolherProduto = (id: number | '', p?: Produto) => {
     lista.selecionarProduto(id, id !== '' ? classificacoesOriginais[id] : undefined);
     if (p && !produtos.some(x => x.id === p.id)) {
@@ -304,8 +283,6 @@ export default function NotaEntradaForm() {
       lista.mudarNovoItem({ valorUnitario: String(p.precoCusto ?? 0) });
     }
   };
-
-  // ------------------------------------------------------------------ pedido de compra
 
   const aoSelecionarPedido = (p: PedidoCompra) => {
     setBuscandoPedido(false);
@@ -318,11 +295,9 @@ export default function NotaEntradaForm() {
     const doPedido = { id: p.fornecedor.id, nome: p.fornecedor.nome ?? '' };
     setFornecedor(doPedido);
     sugerirCondicao(p.condicaoPagamento?.id, 'pedido');
-    // frete/seguro/outras do pedido só valem para a primeira entrega
     if (p.situacao === 'ABERTA') {
       setDespesas({ valorFrete: textoValor(p.valorFrete), valorSeguro: textoValor(p.valorSeguro), outrasDespesas: textoValor(p.outrasDespesas) });
     }
-    // os produtos vêm prontos: só o que ainda falta receber, com o preço, desconto e classificação do pedido
     lista.carregar(pendentes.map(i => ({
       produtoId: i.produtoId,
       classificacaoContaId: classificacoesOriginais[i.produtoId] ?? i.classificacaoContaId ?? '',
@@ -342,8 +317,6 @@ export default function NotaEntradaForm() {
 
   const removerVinculoPedido = () => { setPedido(null); setDataPedido(''); setAvisoPedido(''); };
 
-  // ------------------------------------------------------------------ totais (prévia; o servidor recalcula ao salvar)
-
   const custoAdicional = valorDe(despesas.valorFrete) + valorDe(despesas.valorSeguro) + valorDe(despesas.outrasDespesas);
   const totalLiquido = somar(lista.itens.map(calcularItem)).liquido;
   const totalNota = totalGeral(lista.itens, despesas);
@@ -355,12 +328,9 @@ export default function NotaEntradaForm() {
     return q > 0 ? (c.liquido + rateioDoItem(c.liquido)) / q : 0;
   };
 
-  // ------------------------------------------------------------------ parcelas
-
   const assinaturaAtual = `${form.condicaoPagamentoId || 'avista'}|${totalNota}|${form.dataEmissao}`;
   const parcelasDesatualizadas = parcelas != null && !somenteLeitura && parcelas.assinatura !== assinaturaAtual;
 
-  // Como a nota trava depois de gerar, tudo o que impediria salvar é conferido antes
   const problemaAntesDeGerar = (): string => {
     if (!chaveValidada) return 'Informe Modelo, Série, Nº da NF e Fornecedor e valide a chave.';
     if (!form.dataEmissao) return 'Informe a data de emissão.';
@@ -396,7 +366,6 @@ export default function NotaEntradaForm() {
     }
   };
 
-  // Remover um produto é a única ação liberada com as parcelas geradas: descarta as parcelas e destrava a nota
   const removerProduto = (key: number) => {
     lista.remover(key);
     if (parcelasGeradas) {
@@ -404,8 +373,6 @@ export default function NotaEntradaForm() {
       setAvisoParcelas('Um produto foi removido: as parcelas foram descartadas e a nota voltou a ser editável. Gere as parcelas de novo depois de ajustar.');
     }
   };
-
-  // ------------------------------------------------------------------ validações de data (ao vivo)
 
   const erroEmissao = !form.dataEmissao ? ''
     : form.dataEmissao > hoje ? 'Data de emissão não pode ser posterior à data atual.'
@@ -415,8 +382,6 @@ export default function NotaEntradaForm() {
     ? (form.dataEmissao && form.dataChegada < form.dataEmissao ? 'Data de chegada não pode ser anterior à data de emissão.'
       : form.dataChegada > hoje ? 'Data de chegada não pode ser posterior à data atual.' : '')
     : '';
-
-  // ------------------------------------------------------------------ salvar
 
   const montarRequisicao = (): NotaEntradaRequest | null => {
     if (!chaveValidada || !fornecedor) { mostrarErro('Valide a chave da nota (Modelo, Série, Número e Fornecedor) antes de salvar.'); return null; }
@@ -453,12 +418,11 @@ export default function NotaEntradaForm() {
         quantidade: Number(i.quantidade),
         valorUnitario: Number(i.valorUnitario),
         descontoPercentual: calcularItem(i).descontoPercentual,
-        descontoUnitario: calcularItem(i).descontoUnitario, // é o que vale no servidor: o desconto sai do valor unitário
+        descontoUnitario: calcularItem(i).descontoUnitario,
       })),
     };
   };
 
-  // Igual ao projeto de referência: a nota é gravada PENDENTE e, se a situação escolhida for Conferida, é confirmada em seguida
   const salvar = async () => {
     const dto = montarRequisicao();
     if (!dto) return;
@@ -481,7 +445,6 @@ export default function NotaEntradaForm() {
       try {
         await notaEntradaService.confirmar(chaveSalva);
       } catch (e) {
-        // a nota foi salva (PENDENTE); leva para a edição dela para a pessoa corrigir e tentar de novo
         if (isNovo) navigate(caminhoTelaNota(chaveSalva), { replace: true });
         mostrarErro(`A nota foi salva como PENDENTE, mas não foi confirmada: ${mensagemDeErro(e, 'erro ao confirmar.')}`);
         setSalvando(false);
@@ -505,9 +468,6 @@ export default function NotaEntradaForm() {
     }
   };
 
-  // ------------------------------------------------------------------ tela
-
-  // "Gerar parcelas" só fica liberado com todo o obrigatório da nota preenchido
   const pendenciaParaGerar = somenteLeitura || parcelasGeradas ? '' : problemaAntesDeGerar();
   const podeGerarParcelas = formLiberado && !gerandoParcelas && !pendenciaParaGerar;
 
@@ -570,7 +530,6 @@ export default function NotaEntradaForm() {
         )}
         {avisoParcelas && <p style={{ ...aviso, marginTop: 0 }}>{avisoParcelas}</p>}
 
-        {/* ============================== DADOS DA NOTA ============================== */}
         <SectionHeader label="Dados da Nota" />
         <div style={linhaChave}>
           <div>
@@ -580,7 +539,6 @@ export default function NotaEntradaForm() {
           </div>
           <div>
             <label style={labelStyle}>Série *</label>
-            {/* série da nota fiscal: no máximo 3 dígitos (1 a 999) */}
             <input inputMode="numeric" maxLength={3} style={inputStyle} placeholder="1" value={chave.serie}
               onChange={e => { setChave({ ...chave, serie: e.target.value.replace(/\D/g, '').slice(0, 3) }); setErroChave(''); }} disabled={chaveBloqueada} />
           </div>
@@ -651,7 +609,6 @@ export default function NotaEntradaForm() {
           </div>
         </div>
 
-        {/* Pedido de compra */}
         {(pedido != null || OFERECER_PEDIDO_COMPRA) && <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
           {!somenteLeitura && !parcelasGeradas && (
             <button type="button" onClick={() => setBuscandoPedido(true)} style={{ ...btnCancel, padding: '8px 18px' }}>
@@ -675,7 +632,6 @@ export default function NotaEntradaForm() {
         </div>}
         {avisoPedido && <p style={{ ...aviso, marginBottom: 0 }}>{avisoPedido}</p>}
 
-        {/* ================================ PRODUTOS ================================= */}
         <SectionHeader label="Produtos" />
         {!somenteLeitura && (<>
           <PainelProduto
@@ -705,7 +661,6 @@ export default function NotaEntradaForm() {
           <p style={{ ...dica, marginBottom: 12 }}>Rateio = frete + seguro + outras despesas divididos pelo valor de cada item. É uma prévia; ao salvar, o sistema recalcula tudo.</p>
         )}
 
-        {/* ========================= FRETE E TRANSPORTADORA ========================= */}
         <SectionHeader label="Frete e Transportadora" />
         <div style={{ ...g12, marginBottom: 8 }}>
           <div style={{ gridColumn: 'span 2' }}>
@@ -732,7 +687,6 @@ export default function NotaEntradaForm() {
         </div>
         <p style={{ ...dica, marginBottom: 8 }}>Frete, seguro e outras despesas são rateados entre os produtos, proporcionalmente ao valor de cada um, e entram no custo unitário.</p>
 
-        {/* ================================ FECHAMENTO =============================== */}
         <SectionHeader label="Fechamento" />
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 16, marginBottom: 16 }}>
           {([
@@ -758,7 +712,6 @@ export default function NotaEntradaForm() {
             onChange={e => setCampo({ observacoes: e.target.value })} disabled={!formLiberado} />
         </div>
 
-        {/* =========================== CONDIÇÃO DE PAGAMENTO ========================= */}
         <SectionHeader label={somenteLeitura ? 'Condição de Pagamento e Contas a Pagar' : 'Condição de Pagamento'} />
         <div style={{ ...g12, alignItems: 'end', marginBottom: 8 }}>
           <div style={{ gridColumn: 'span 5' }}>

@@ -8,14 +8,11 @@ import lombok.NoArgsConstructor;
 
 import java.io.Serializable;
 
-// Chave composta da Nota de Entrada: (numero, serie, modelo, fornecedor).
-// Não existe ID artificial: para localizar, editar, confirmar ou excluir são necessários os quatro campos.
 @Embeddable
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 public class NotaEntradaId implements Serializable {
-
     @Column(name = "numero", nullable = false)
     private Integer numero;
 

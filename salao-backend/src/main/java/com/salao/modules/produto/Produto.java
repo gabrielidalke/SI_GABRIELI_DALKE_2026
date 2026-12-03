@@ -1,6 +1,5 @@
 package com.salao.modules.produto;
 
-
 import com.salao.modules.categoria.Categoria;
 import com.salao.modules.marca.Marca;
 import com.salao.modules.ncmsh.NcmSh;
@@ -25,7 +24,6 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @Builder
 public class Produto {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -58,7 +56,6 @@ public class Produto {
     @Column(name = "preco_custo", precision = 10, scale = 2)
     private BigDecimal precoCusto;
 
-    // Média ponderada do custo das entradas; recalculada a cada Nota de Entrada confirmada ou cancelada
     @Builder.Default
     @Column(name = "custo_medio", nullable = false, precision = 12, scale = 4)
     private BigDecimal custoMedio = BigDecimal.ZERO;
@@ -69,13 +66,12 @@ public class Produto {
 
     @Builder.Default
     @Column(name = "peso_bruto", nullable = false, precision = 10, scale = 3)
-    private BigDecimal pesoBruto = BigDecimal.ZERO; // kg
+    private BigDecimal pesoBruto = BigDecimal.ZERO;
 
     @Builder.Default
     @Column(name = "peso_liquido", nullable = false, precision = 10, scale = 3)
-    private BigDecimal pesoLiquido = BigDecimal.ZERO; // kg
+    private BigDecimal pesoLiquido = BigDecimal.ZERO;
 
-    // estoque mínimo: abaixo disso o produto precisa ser reposto
     @Builder.Default
     @Column(name = "quantidade_minima", nullable = false)
     private Integer quantidadeMinima = 0;

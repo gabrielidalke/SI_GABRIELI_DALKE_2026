@@ -2,7 +2,6 @@ import axios from 'axios';
 
 const API = 'http://localhost:8080/api';
 
-// Resultado de GET .../calculo-baixa — calculado só no backend (CalculoBaixa.java)
 export interface CalculoBaixa {
   dataBaixa: string;
   dataVencimento: string;
@@ -36,9 +35,7 @@ export interface ContaPagar {
   valorMulta: number;
   valorJuro: number;
   valorPago?: number;
-  // Nota de Entrada que gerou a conta (null quando foi lançada manualmente)
   nota?: { modelo: number; serie: number; numero: number } | null;
-  // Parcela de uma Conta a Pagar Avulsa (null nas outras)
   avulsa?: { modelo: string; serie: string; numero: string; dataEmissao: string; numeroParcela: number; totalParcelas: number } | null;
 }
 

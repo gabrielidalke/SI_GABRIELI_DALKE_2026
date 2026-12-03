@@ -3,24 +3,20 @@ import type { ReactNode } from 'react';
 import CampoBusca from './CampoBusca';
 import ModalBusca, { type ColunaBusca } from './ModalBusca';
 
-// Campo de consulta de um cadastro, igual ao "Buscar Transportadora": mostra o registro escolhido,
-// a lupa abre a lista com pesquisa (por nome, código, CPF/CNPJ...) e, quando há cadastro rápido,
-// o botão "+ Novo" abre o cadastro sem sair da tela; o registro criado já fica escolhido.
 export interface CampoConsultaProps<T> {
-  titulo: string;                     // "Buscar Marca"
+  titulo: string;
   descricao?: string;
-  valor: string;                      // texto do registro escolhido ('' = nenhum)
+  valor: string;
   placeholder?: string;
   disabled?: boolean;
-  carregar: () => Promise<T[]>;       // estável (função fora do componente ou useCallback)
+  carregar: () => Promise<T[]>;
   colunas: ColunaBusca<T>[];
   chave: (item: T) => string | number;
-  texto: (item: T) => string;         // o que a caixa "Pesquisar" procura
+  texto: (item: T) => string;
   vazio?: string;
   onSelecionar: (item: T) => void;
   onLimpar?: () => void;
-  rotuloNovo?: string;                // "+ Nova Marca"
-  // janela de cadastro rápido: chamar criado(item) depois de salvar, ou fechar() para desistir
+  rotuloNovo?: string;
   cadastro?: (criado: (item: T) => void, fechar: () => void) => ReactNode;
 }
 

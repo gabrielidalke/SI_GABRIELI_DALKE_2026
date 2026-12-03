@@ -10,14 +10,11 @@ interface Props {
   children: ReactNode;
 }
 
-// Janela por cima da tela atual para cadastrar algo sem sair dela (fornecedor dentro da nota,
-// cidade dentro do fornecedor...). Fica acima dos popups de busca.
 export default function ModalCadastro({ aberto, ...resto }: Props) {
   return aberto ? <Janela {...resto} /> : null;
 }
 
 function Janela({ largura = 1100, onFechar, children }: Omit<Props, 'aberto'>) {
-  // quem já estava com alterações quando o modal abriu (o formulário de fora) não conta ao fechar
   const [foto] = useState(fotografarPendentes);
   const fechar = () => { if (podeFecharModal(foto)) onFechar(); };
   return (

@@ -3,7 +3,6 @@ import type { ContaPagar } from './contasPagarService';
 
 const API = 'http://localhost:8080/api';
 
-// Conta a Pagar Avulsa: documento do fornecedor sem nota (Modelo + Série + Número + Fornecedor), uma conta por parcela
 export interface ContaPagarAvulsa {
   fornecedorId: number;
   fornecedorNome: string;

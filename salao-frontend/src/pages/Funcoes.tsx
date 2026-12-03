@@ -15,10 +15,8 @@ const ToggleYN = ({ value, onChange }: { value: boolean; onChange: (v: boolean) 
   </div>
 );
 
-// Salário fica como texto enquanto é digitado (o "." do decimal não pode sumir)
 const EMPTY = { funcao: '', salarioBase: '', ativo: true };
 
-// Funções/cargos do salão (cabeleireira, manicure, recepcionista...) com o salário base de cada uma
 export default function Funcoes() {
   const [form, setForm] = useState(EMPTY);
   const [editId, setEditId] = useState<number | null>(null);

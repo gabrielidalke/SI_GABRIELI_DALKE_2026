@@ -29,7 +29,6 @@ export interface CondicaoPagamentoRequest {
   parcelas?: ParcelaEmCondicao[];
 }
 
-// Linha da prévia "Gerar Parcelas": é o mesmo cálculo usado ao confirmar a nota (nada é gravado)
 export interface ParcelaPrevia {
   numero: number;
   diasVencimento: number;

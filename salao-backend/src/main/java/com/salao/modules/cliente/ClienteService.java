@@ -13,7 +13,6 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class ClienteService {
-
     private final ClienteRepository repository;
     private final CidadeRepository cidadeRepository;
     private final CondicaoPagamentoRepository condicaoPagamentoRepository;
@@ -67,7 +66,6 @@ public class ClienteService {
         c.setBairro(dto.bairro());
         c.setCep(dto.cep());
         c.setCpfCnpj(documento);
-        // RG para pessoa física; Inscrição Estadual para jurídica
         c.setRg(TipoPessoa.soSeFisica(tipo, dto.rg()));
         c.setInscricaoEstadual(TipoPessoa.soSeJuridica(tipo, dto.inscricaoEstadual()));
         c.setDataNascimento(dto.dataNascimento());

@@ -8,9 +8,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Map;
 
-// Mesmas rotas para /api/notas-saida e /api/notas-servico; a nota é identificada pela chave inteira na URL
 public abstract class DocumentoSaidaController {
-
     protected abstract DocumentoSaidaService<?> service();
 
     @GetMapping

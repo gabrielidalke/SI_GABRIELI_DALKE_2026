@@ -8,13 +8,11 @@ import lombok.NoArgsConstructor;
 
 import java.io.Serializable;
 
-// Chave do item: chave da nota + produto (o mesmo produto não pode aparecer duas vezes na nota)
 @Embeddable
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 public class NotaEntradaItemId implements Serializable {
-
     @Column(name = "numero", nullable = false)
     private Integer numero;
 

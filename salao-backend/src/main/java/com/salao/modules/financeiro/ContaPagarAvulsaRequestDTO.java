@@ -7,8 +7,6 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
-// Conta a Pagar Avulsa: um documento do fornecedor (fatura, recibo, aluguel...) sem nota de entrada,
-// identificado por Modelo + Série + Número + Fornecedor e lançado nas parcelas geradas pela condição
 public record ContaPagarAvulsaRequestDTO(
         @NotNull(message = "Selecione o fornecedor.") Long fornecedorId,
         @NotBlank(message = "Informe o Modelo.")

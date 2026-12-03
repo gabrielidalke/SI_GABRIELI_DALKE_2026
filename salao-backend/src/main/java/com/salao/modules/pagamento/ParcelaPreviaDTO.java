@@ -3,7 +3,6 @@ package com.salao.modules.pagamento;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
-// Linha da prévia "Gerar Parcelas" (nada é gravado)
 public record ParcelaPreviaDTO(
         int numero,
         int diasVencimento,

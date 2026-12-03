@@ -10,7 +10,6 @@ public interface ContasReceberRepository extends JpaRepository<ContasReceber, Lo
     List<ContasReceber> findByClienteId(Long clienteId);
     List<ContasReceber> findBySituacao(String situacao);
 
-    // Contas geradas pela confirmação de uma Nota de Saída (PRODUTO) ou de Serviço (SERVICO)
     @Query("""
             select c from ContasReceber c
             where c.tipoNota = :tipo and c.notaModelo = :modelo and c.notaSerie = :serie

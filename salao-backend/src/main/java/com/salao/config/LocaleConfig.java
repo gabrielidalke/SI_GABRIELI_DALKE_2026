@@ -7,10 +7,8 @@ import org.springframework.web.servlet.i18n.FixedLocaleResolver;
 
 import java.util.Locale;
 
-// Mensagens padrão do Bean Validation sempre em português, independente do idioma do navegador
 @Configuration
 public class LocaleConfig {
-
     @Bean
     public LocaleResolver localeResolver() {
         return new FixedLocaleResolver(Locale.forLanguageTag("pt-BR"));

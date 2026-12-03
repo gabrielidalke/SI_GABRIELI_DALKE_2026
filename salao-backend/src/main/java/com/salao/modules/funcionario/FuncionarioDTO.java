@@ -1,6 +1,5 @@
 package com.salao.modules.funcionario;
 
-
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Email;
@@ -21,7 +20,7 @@ public record FuncionarioDTO(
         @NotBlank(message = "Telefone é obrigatório")
         @Pattern(regexp = "\\(?\\d{2}\\)?[\\s-]?\\d{4,5}-?\\d{4}", message = "Telefone inválido")
         String telefone,
-        String tipoPessoa, // FISICA ou JURIDICA (vazio = FISICA)
+        String tipoPessoa,
         @Size(max = 18, message = "CPF/CNPJ deve ter no máximo 18 caracteres")
         @Pattern(regexp = "[0-9./-]*", message = "CPF/CNPJ deve conter apenas números, pontos, traço e barra") String cpfCnpj,
         @Size(max = 20, message = "RG deve ter no máximo 20 caracteres") String rg,

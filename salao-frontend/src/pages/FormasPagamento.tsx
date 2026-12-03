@@ -3,9 +3,6 @@ import { formaPagamentoService, type FormaPagamento, type FormaPagamentoRequest 
 import { th, td, inputStyle, labelStyle, card, modalOverlay, modalBox, btnPrimary, btnCancel, btnEdit, btnDelete, badge, btnNew, pageTitle, pageSubtitle, erroBanner } from '../styles/theme';
 import CampoDecimal from '../components/CampoDecimal';
 
-// Percentual/dias ficam como texto enquanto editados: guardar já como number faz o React
-// reescrever o valor a cada tecla (o "." do decimal some assim que é digitado, "2.5" vira "2"
-// na hora), e a única forma confiável de mudar o valor passa a ser a setinha.
 interface FormLocal {
   id?: number;
   formaPagamento: string;

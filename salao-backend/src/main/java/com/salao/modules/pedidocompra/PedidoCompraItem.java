@@ -14,16 +14,13 @@ import java.math.BigDecimal;
 @AllArgsConstructor
 @Builder
 public class PedidoCompraItem {
-
     @EmbeddedId
     private PedidoCompraItemId id;
 
-    // Somente leitura: produto_id já faz parte da chave
     @ManyToOne
     @JoinColumn(name = "produto_id", insertable = false, updatable = false)
     private Produto produto;
 
-    // Obrigatória nos pedidos novos; a Nota de Entrada já nasce com a classificação escolhida aqui
     @ManyToOne
     @JoinColumn(name = "classificacao_conta_id")
     private ClassificacaoConta classificacaoConta;
@@ -34,7 +31,6 @@ public class PedidoCompraItem {
     @Column(name = "valor_unitario", nullable = false, precision = 10, scale = 2)
     private BigDecimal valorUnitario;
 
-    // O percentual é a fonte da verdade; o valor é sempre recalculado no backend
     @Builder.Default
     @Column(name = "desconto_percentual", nullable = false, precision = 5, scale = 2)
     private BigDecimal descontoPercentual = BigDecimal.ZERO;

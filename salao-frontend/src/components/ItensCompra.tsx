@@ -12,25 +12,23 @@ const somenteExibicao: CSSProperties = { ...inputStyle, backgroundColor: '#F5F0E
 const dica: CSSProperties = { fontSize: 11, color: '#8B6E63', marginTop: 4, marginBottom: 0 };
 const g12: CSSProperties = { display: 'grid', gridTemplateColumns: 'repeat(12, 1fr)', gap: 16, marginBottom: 12 };
 
-// Texto do campo de desconto que NÃO foi o último digitado (mostra o valor calculado)
 const calculado = (n: number, input: string) => (input === '' ? '' : String(n));
 
 interface PainelProps {
   item: ItemLocal;
   produtos: Produto[];
-  classificacoes?: ClassificacaoConta[]; // a lista fica na consulta; mantido para quem já passa
+  classificacoes?: ClassificacaoConta[];
   classificacaoTravada: boolean;
   desabilitado: boolean;
   editando: boolean;
   erro: string;
-  onProduto: (produtoId: number | '', produto?: Produto) => void; // produto: o escolhido/cadastrado na consulta
+  onProduto: (produtoId: number | '', produto?: Produto) => void;
   onClassificacao?: (c?: ClassificacaoConta) => void;
   onMudar: (changes: Partial<ItemLocal>) => void;
   onAdicionar: () => void;
   onCancelarEdicao: () => void;
 }
 
-// Painel "Adicionar Produto" — o mesmo no Pedido de Compra e na Nota de Entrada
 export function PainelProduto({
   item, produtos, classificacaoTravada, desabilitado, editando, erro,
   onProduto, onClassificacao, onMudar, onAdicionar, onCancelarEdicao,
@@ -130,7 +128,6 @@ interface TotaisProps {
 const caixaTotal: CSSProperties = { backgroundColor: '#FDF0E8', padding: '10px 16px', borderRadius: 10 };
 const rotuloCaixa: CSSProperties = { fontSize: 11, color: '#8B6E63', fontWeight: 700, textTransform: 'uppercase', display: 'block' };
 
-// Rodapé com os totais: Produtos Bruto, Desconto dos itens, Produtos Líquido, Frete, Seguro, Outras e o Total
 export function BlocoTotais({ itens, despesas, desabilitado, rotuloTotal, onMudar }: TotaisProps) {
   const t = somar(itens.map(calcularItem));
   const campo = (rotulo: string, chave: keyof Despesas) => (
@@ -177,8 +174,8 @@ interface TabelaProps {
   itens: ItemLocal[];
   produtos: Produto[];
   classificacoes: ClassificacaoConta[];
-  editavel: boolean; // lápis de editar e troca da classificação das linhas novas
-  removivel?: boolean; // lixeira (padrão: igual a editavel)
+  editavel: boolean;
+  removivel?: boolean;
   extras?: ColunaExtra[];
   vazio: string;
   onEditar: (item: ItemLocal) => void;
@@ -188,7 +185,6 @@ interface TabelaProps {
 
 const celula: CSSProperties = { padding: '8px 10px', fontSize: 13 };
 
-// Lista de produtos com totalizador no rodapé — a mesma no Pedido de Compra e na Nota de Entrada
 export function TabelaItens({
   itens, produtos, classificacoes, editavel, removivel = editavel, extras = [], vazio, onEditar, onRemover, onTrocarClassificacao,
 }: TabelaProps) {
@@ -196,7 +192,6 @@ export function TabelaItens({
   const total = somar(calculados);
   const comAcoes = editavel || removivel;
   const colunas = 10 + extras.length + (comAcoes ? 1 : 0);
-  // o desconto sai do valor unitário: a grade mostra o desconto por unidade e o valor unitário já líquido
   const cabecalho = ['Produto', 'Classificação', 'UND', 'Qtd.', 'Valor Unit.', 'Desc. %', 'Desc. Unit.', 'Vlr. Unit. c/ Desc.',
     'Desc. Total', 'Valor c/ Desc.', ...extras.map(e => e.titulo)];
 

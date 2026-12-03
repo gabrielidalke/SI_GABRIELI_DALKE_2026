@@ -17,13 +17,13 @@ public record PedidoCompraResponseDTO(
         String observacoes,
         String situacao,
         CondicaoInfo condicaoPagamento,
-        BigDecimal valorProdutos,   // soma bruta (quantidade x valor unitário)
-        BigDecimal valorDesconto,   // soma dos descontos dos itens
-        BigDecimal valorLiquido,    // produtos - desconto
+        BigDecimal valorProdutos,
+        BigDecimal valorDesconto,
+        BigDecimal valorLiquido,
         BigDecimal valorFrete,
         BigDecimal valorSeguro,
         BigDecimal outrasDespesas,
-        BigDecimal valorTotal,      // líquido + frete + seguro + outras despesas
+        BigDecimal valorTotal,
         List<ItemInfo> itens,
         LocalDateTime criadoEm
 ) {
@@ -34,7 +34,7 @@ public record PedidoCompraResponseDTO(
                            Long classificacaoContaId, String classificacaoNome,
                            BigDecimal quantidade, BigDecimal valorUnitario, BigDecimal valorBruto,
                            BigDecimal descontoPercentual, BigDecimal descontoValor, BigDecimal valorLiquido,
-                           BigDecimal descontoUnitario, BigDecimal valorUnitarioLiquido, // o desconto sai do valor unitário
+                           BigDecimal descontoUnitario, BigDecimal valorUnitarioLiquido,
                            BigDecimal quantidadeRecebida) {}
 
     public static PedidoCompraResponseDTO from(PedidoCompra p, List<PedidoCompraItem> itens) {

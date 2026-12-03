@@ -1,6 +1,5 @@
 package com.salao.modules.cliente;
 
-
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.salao.modules.geo.cidade.Cidade;
 import com.salao.modules.pagamento.CondicaoPagamento;
@@ -24,7 +23,6 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @Builder
 public class Cliente {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -61,7 +59,6 @@ public class Cliente {
     @Column(length = 9)
     private String cep;
 
-    // FISICA (CPF + RG) ou JURIDICA (CNPJ + Inscrição Estadual)
     @Builder.Default
     @Column(name = "tipo_pessoa", nullable = false, length = 8)
     private String tipoPessoa = "FISICA";
@@ -75,7 +72,6 @@ public class Cliente {
     @Column(name = "inscricao_estadual", length = 20)
     private String inscricaoEstadual;
 
-    // as parcelas da condição não vão junto no JSON do cliente
     @ManyToOne
     @JoinColumn(name = "condicao_pagamento_id")
     @JsonIgnoreProperties({"parcelas", "hibernateLazyInitializer", "handler"})

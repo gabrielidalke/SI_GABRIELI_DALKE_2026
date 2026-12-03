@@ -8,13 +8,11 @@ import lombok.NoArgsConstructor;
 
 import java.io.Serializable;
 
-// Chave composta do Pedido de Compra: (numero, serie, modelo, fornecedor) — sem ID artificial
 @Embeddable
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 public class PedidoCompraId implements Serializable {
-
     @Column(name = "numero", nullable = false)
     private Integer numero;
 

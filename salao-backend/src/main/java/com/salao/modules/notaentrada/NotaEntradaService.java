@@ -35,17 +35,10 @@ import java.util.*;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 
-/**
- * Nota de Entrada: não é só um CRUD. A confirmação integra Estoque e Contas a Pagar, e a ligação com o
- * Pedido de Compra atualiza as quantidades recebidas. Cada operação roda numa única transação: se qualquer
- * etapa falhar, tudo é desfeito (ROLLBACK).
- */
 @Service
 @RequiredArgsConstructor
 public class NotaEntradaService {
-
     private static final BigDecimal CEM = BigDecimal.valueOf(100);
-    // Limite das colunas DECIMAL(12,2): passar disso estouraria o banco com um erro genérico
     private static final BigDecimal LIMITE_VALOR = new BigDecimal("9999999999.99");
     private static final LocalDate DATA_MINIMA = LocalDate.of(2000, 1, 1);
     private static final DateTimeFormatter DATA_BR = DateTimeFormatter.ofPattern("dd/MM/yyyy");
@@ -63,8 +56,6 @@ public class NotaEntradaService {
     private final PedidoCompraService pedidoCompraService;
     private final LogSistemaService logService;
 
-    // ------------------------------------------------------------------ consultas
-
     @Transactional(readOnly = true)
     public List<NotaEntradaResumoDTO> listar() {
         return repository.findAllByOrderByDataEmissaoDesc().stream().map(NotaEntradaResumoDTO::from).toList();
@@ -80,8 +71,6 @@ public class NotaEntradaService {
         return repository.existsById(id);
     }
 
-    // ------------------------------------------------------------------ criação
-
     @Transactional
     public NotaEntradaResponseDTO criar(NotaEntradaRequestDTO dto) {
         exigirItens(dto);
@@ -95,7 +84,6 @@ public class NotaEntradaService {
 
         var itens = montarItens(id, dto.itens(), Map.of());
 
-        // A situação inicial é sempre PENDENTE, mesmo que o cliente tente enviar outra
         var nota = NotaEntrada.builder().id(id).fornecedor(fornecedor).situacao("PENDENTE").build();
         preencherCabecalho(nota, dto);
         calcularTotais(nota, itens);
@@ -108,8 +96,6 @@ public class NotaEntradaService {
         logService.registrar("Notas de Entrada", "CRIOU", "Criou Nota de Entrada " + descricao(id));
         return responder(nota);
     }
-
-    // ------------------------------------------------------------------ edição
 
     @Transactional
     public NotaEntradaResponseDTO atualizar(NotaEntradaId id, NotaEntradaRequestDTO dto) {
@@ -133,7 +119,6 @@ public class NotaEntradaService {
         preencherCabecalho(nota, dto);
         calcularTotais(nota, novos);
 
-        // 1) desfaz o recebimento antigo do pedido  2) troca os itens  3) aplica o novo recebimento
         if (pedidoAnterior != null)
             pedidoCompraService.reverterRecebimento(pedidoAnterior, quantidadesAntigas);
 
@@ -147,11 +132,9 @@ public class NotaEntradaService {
         return responder(nota);
     }
 
-    // ------------------------------------------------------------------ confirmação (conferência)
-
     @Transactional
     public NotaEntradaResponseDTO confirmar(NotaEntradaId id) {
-        var nota = buscarParaAtualizar(id);   // SELECT ... FOR UPDATE
+        var nota = buscarParaAtualizar(id);
         exigirPendente(nota, "confirmadas");
 
         var itens = itensDe(id);
@@ -160,13 +143,11 @@ public class NotaEntradaService {
         if (nota.getValorTotal().signum() <= 0)
             throw new RuntimeException("O valor total da nota deve ser maior que zero para confirmar.");
 
-        // Valida todos os itens antes de mexer em estoque ou contas
         Map<NotaEntradaItem, BigDecimal> custos = new LinkedHashMap<>();
         for (var item : itens) {
             String nome = item.getProduto().getNome();
             if (item.getQuantidade().signum() <= 0)
                 throw new RuntimeException("Produto " + nome + ": a quantidade deve ser maior que zero.");
-            // Custo usado no estoque: custoFinal quando > 0; senão o valor unitário
             BigDecimal custo = item.getCustoFinal().signum() > 0 ? item.getCustoFinal() : item.getValorUnitario();
             if (custo.signum() <= 0)
                 throw new RuntimeException("Produto " + nome + ": o custo deve ser maior que zero.");
@@ -190,11 +171,6 @@ public class NotaEntradaService {
         return responder(nota);
     }
 
-    // ------------------------------------------------------------------ cancelamento
-
-    // Desfaz os efeitos da nota, tudo na mesma transação:
-    //  - CONFERIDA: estorna o estoque (e o custo médio) e cancela as contas a pagar; barra se alguma já foi paga
-    //  - PENDENTE e CONFERIDA: desfaz o recebimento no Pedido de Compra vinculado
     @Transactional
     public NotaEntradaResponseDTO cancelar(NotaEntradaId id, String motivo) {
         if (motivo == null || motivo.isBlank())
@@ -213,7 +189,6 @@ public class NotaEntradaService {
 
             String documento = "Cancelamento da Nota " + id.getNumero() + "/" + id.getSerie() + " - Fornecedor " + id.getFornecedorId();
             for (var item : itens) {
-                // Mesmo custo usado na entrada: custoFinal quando > 0; senão o valor unitário
                 BigDecimal custo = item.getCustoFinal().signum() > 0 ? item.getCustoFinal() : item.getValorUnitario();
                 estoqueService.estornarEntrada(item.getProduto(), item.getQuantidade(), custo, documento);
             }
@@ -238,8 +213,6 @@ public class NotaEntradaService {
         return responder(nota);
     }
 
-    // ------------------------------------------------------------------ exclusão
-
     @Transactional
     public void excluir(NotaEntradaId id) {
         var nota = buscarParaAtualizar(id);
@@ -255,8 +228,6 @@ public class NotaEntradaService {
 
         logService.registrar("Notas de Entrada", "EXCLUIU", "Excluiu Nota de Entrada " + descricao(id));
     }
-
-    // ------------------------------------------------------------------ validações do cabeçalho
 
     private void exigirItens(NotaEntradaRequestDTO dto) {
         if (dto.itens() == null || dto.itens().isEmpty())
@@ -277,7 +248,6 @@ public class NotaEntradaService {
         }
     }
 
-    // A nota do fornecedor só existe depois do pedido: emissão no mesmo dia do pedido é permitida
     private void exigirEmissaoAposPedido(NotaEntradaRequestDTO dto, PedidoCompra pedido) {
         if (dto.dataEmissao().isBefore(pedido.getDataPedido()))
             throw new RuntimeException("Data de emissão não pode ser anterior à data do Pedido de Compra ("
@@ -304,8 +274,6 @@ public class NotaEntradaService {
         nota.setPedidoModelo(pedido != null ? pedido.getModelo() : null);
     }
 
-    // ------------------------------------------------------------------ itens e cálculos
-
     private List<NotaEntradaItem> montarItens(NotaEntradaId id, List<NotaEntradaItemRequestDTO> itensDto,
                                               Map<Long, Long> classificacoesAnteriores) {
         List<NotaEntradaItem> itens = new ArrayList<>();
@@ -323,7 +291,6 @@ public class NotaEntradaService {
                 throw new RuntimeException("A classificação da conta de um item já adicionado não pode ser alterada (produto "
                         + produto.getNome() + ").");
 
-            // O saldo do estoque é inteiro (unidades): aceitar 2,5 aqui faria o estoque arredondar e "perder" produto
             if (dto.quantidade().stripTrailingZeros().scale() > 0)
                 throw new RuntimeException("Produto " + produto.getNome() + ": a quantidade deve ser um número inteiro (o estoque é controlado em unidades).");
             BigDecimal quantidade = dto.quantidade().setScale(3, RoundingMode.HALF_UP);
@@ -331,7 +298,6 @@ public class NotaEntradaService {
             BigDecimal bruto = quantidade.multiply(valorUnitario).setScale(2, RoundingMode.HALF_UP);
             if (bruto.compareTo(LIMITE_VALOR) > 0)
                 throw new RuntimeException("Produto " + produto.getNome() + ": o valor total do item é grande demais.");
-            // O desconto sai do valor unitário: total do item = quantidade x (valor unitário - desconto unitário)
             var desconto = DescontoItem.calcular(produto.getNome(), quantidade, valorUnitario,
                     dto.descontoPercentual(), dto.descontoUnitario());
 
@@ -349,7 +315,6 @@ public class NotaEntradaService {
         return itens;
     }
 
-    // Totais do cabeçalho, rateios por item e custo final (custo unitário que alimenta o estoque)
     private void calcularTotais(NotaEntrada nota, List<NotaEntradaItem> itens) {
         BigDecimal produtos = soma(itens, NotaEntradaItem::getValorTotal);
         BigDecimal desconto = soma(itens, NotaEntradaItem::getDescontoValor);
@@ -374,7 +339,6 @@ public class NotaEntradaService {
         nota.setValorTotal(total);
     }
 
-    // Divide "total" entre os itens proporcionalmente ao valor líquido; o último item absorve o arredondamento
     private void ratear(List<NotaEntradaItem> itens, BigDecimal total, BiConsumer<NotaEntradaItem, BigDecimal> destino) {
         if (itens.isEmpty()) return;
         if (total.signum() == 0) {
@@ -401,7 +365,6 @@ public class NotaEntradaService {
         }
     }
 
-    // Atualiza no lugar os itens que já existiam (mesmo produto), remove os que saíram e insere os novos
     private void sincronizarItens(List<NotaEntradaItem> antigos, List<NotaEntradaItem> novos) {
         Map<Long, NotaEntradaItem> existentes = new HashMap<>();
         antigos.forEach(i -> existentes.put(i.getId().getProdutoId(), i));
@@ -434,14 +397,9 @@ public class NotaEntradaService {
         return mapa;
     }
 
-    // ------------------------------------------------------------------ contas a pagar
-
-    // Uma conta por parcela da condição de pagamento; sem condição, uma única conta na data de emissão.
-    // O cálculo vem de GeradorParcelas, o mesmo usado na prévia "Gerar Parcelas" da tela.
     private void gerarContasPagar(NotaEntrada nota) {
         var id = nota.getId();
         var condicao = nota.getCondicaoPagamento();
-        // as contas a pagar saem das parcelas da condição: sem ela, a nota não pode ser conferida
         if (condicao == null)
             throw new RuntimeException("A nota de entrada não possui uma condição de pagamento.");
         BigDecimal desconto = condicao != null && condicao.getDesconto() != null ? condicao.getDesconto() : BigDecimal.ZERO;
@@ -451,7 +409,6 @@ public class NotaEntradaService {
 
         for (var p : GeradorParcelas.calcular(condicao, nota.getValorTotal(), nota.getDataEmissao())) {
             String descricao = p.parcela() != null ? base + " - Parcela " + p.numero() + "/" + p.total() : base;
-            // forma escolhida na nota; sem ela, a forma da parcela da condição
             FormaPagamento forma = nota.getFormaPagamento() != null ? nota.getFormaPagamento()
                     : p.parcela() != null ? p.parcela().getFormaPagamento() : null;
             var conta = contaDaNota(nota, descricao, p.valor(), p.dataVencimento(), p.parcela(), desconto, multa, juro);
@@ -479,13 +436,10 @@ public class NotaEntradaService {
                 .build();
     }
 
-    // ------------------------------------------------------------------ auxiliares
-
     private NotaEntradaId chave(NotaEntradaRequestDTO dto) {
         return new NotaEntradaId(dto.numero(), dto.serie(), dto.modelo(), dto.fornecedorId());
     }
 
-    // Os três campos do pedido vêm juntos ou não vêm; o fornecedor do pedido é o mesmo da nota
     private PedidoCompraId pedidoDe(NotaEntradaRequestDTO dto) {
         int informados = (dto.pedidoNumero() != null ? 1 : 0) + (dto.pedidoSerie() != null ? 1 : 0)
                 + (dto.pedidoModelo() != null ? 1 : 0);

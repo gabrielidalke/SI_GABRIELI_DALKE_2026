@@ -13,7 +13,6 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class MovimentacaoEstoqueService {
-
     private final MovimentacaoEstoqueRepository repository;
     private final ProdutoRepository produtoRepository;
 
@@ -25,8 +24,6 @@ public class MovimentacaoEstoqueService {
         return repository.findByProdutoIdOrderByCriadoEmDesc(produtoId).stream().map(MovimentacaoEstoqueResponseDTO::from).toList();
     }
 
-    // Entrada com custo: usada pela confirmação da Nota de Entrada.
-    // Atualiza o custo médio ponderado: (saldo x custo médio + qtd x custo da entrada) / novo saldo
     @Transactional
     public void registrarEntrada(Produto produto, BigDecimal quantidade, BigDecimal custoUnitario,
                                  String origemTipo, Long origemId, String documento) {
@@ -35,7 +32,6 @@ public class MovimentacaoEstoqueService {
         int novoSaldo = saldoAnterior + entrada;
         BigDecimal custoMedioAnterior = custoMedioDe(produto);
 
-        // sem saldo antes da entrada (igual ao projeto de referência): o custo médio passa a ser o custo da própria entrada
         BigDecimal custoMedioNovo = saldoAnterior <= 0
                 ? custoUnitario
                 : custoMedioAnterior.multiply(BigDecimal.valueOf(saldoAnterior))
@@ -61,8 +57,6 @@ public class MovimentacaoEstoqueService {
                 .build());
     }
 
-    // Estorno de uma entrada (cancelamento da Nota de Entrada): tira a quantidade do saldo e desfaz o efeito no custo médio.
-    // Se parte do estoque já foi vendida/usada, o saldo não cobre o estorno e o cancelamento é barrado.
     @Transactional
     public void estornarEntrada(Produto produto, BigDecimal quantidade, BigDecimal custoDaEntrada, String documento) {
         int saldoAnterior = produto.getQuantidade() != null ? produto.getQuantidade() : 0;
@@ -73,7 +67,6 @@ public class MovimentacaoEstoqueService {
                     + " já foi usada (saldo atual " + saldoAnterior + ", a nota deu entrada de " + estorno + ").");
 
         BigDecimal custoMedioAnterior = custoMedioDe(produto);
-        // Sem saldo restante não há média a refazer: mantém o último custo conhecido
         BigDecimal custoMedioNovo = novoSaldo == 0
                 ? custoMedioAnterior
                 : custoMedioAnterior.multiply(BigDecimal.valueOf(saldoAnterior))
@@ -99,7 +92,6 @@ public class MovimentacaoEstoqueService {
                 .build());
     }
 
-    // Saída (venda): sai pelo custo médio do momento, que não muda com a saída
     @Transactional
     public void registrarSaida(Produto produto, BigDecimal quantidade, String origemTipo, Long origemId) {
         int saldoAnterior = produto.getQuantidade() != null ? produto.getQuantidade() : 0;
@@ -125,7 +117,6 @@ public class MovimentacaoEstoqueService {
                 .build());
     }
 
-    // Saída da Nota de Saída: confere o saldo antes (mensagem com o disponível e o pedido)
     @Transactional
     public void registrarSaidaDeNota(Produto produto, int quantidade, String documento) {
         int saldoAnterior = produto.getQuantidade() != null ? produto.getQuantidade() : 0;
@@ -143,7 +134,6 @@ public class MovimentacaoEstoqueService {
                 .build());
     }
 
-    // Cancelamento da Nota de Saída: a quantidade volta ao estoque pelo custo médio atual (o custo médio não muda)
     @Transactional
     public void estornarSaidaDeNota(Produto produto, int quantidade, String documento) {
         int saldoAnterior = produto.getQuantidade() != null ? produto.getQuantidade() : 0;

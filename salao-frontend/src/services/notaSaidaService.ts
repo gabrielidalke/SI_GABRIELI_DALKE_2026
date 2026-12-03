@@ -4,11 +4,9 @@ import type { TipoFrete } from './notaEntradaService';
 
 const API = 'http://localhost:8080/api';
 
-// Nota de Saída (produtos) e Nota de Serviço: mesma estrutura, rotas diferentes
 export type TipoNotaSaida = 'saida' | 'servico';
 export type SituacaoNotaSaida = 'PENDENTE' | 'CONFERIDA' | 'CANCELADA';
 
-// Não tem ID: é identificada por Modelo + Série + Número + Cliente (texto; a série tem até 3 dígitos)
 export interface NotaSaidaChave {
   modelo: string;
   serie: string;

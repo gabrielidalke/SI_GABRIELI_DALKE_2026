@@ -13,8 +13,6 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
-// A situação NÃO vem do cliente: toda nota nova nasce PENDENTE, definido pelo backend.
-// Os valores totais também são sempre recalculados no backend.
 public record NotaEntradaRequestDTO(
         @NotNull(message = "Modelo é obrigatório")
         @Positive(message = "Modelo deve ser maior que zero")

@@ -19,22 +19,13 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/**
- * Nota de Saída e Nota de Serviço como documentos (06/11/2026): chave Modelo + Série + Número + Cliente,
- * PENDENTE -> CONFERIDA (contas a receber com tipo; a de saída baixa o estoque) -> CANCELADA com motivo.
- *
- * Roda contra o banco DESCARTÁVEL salao_scratch (veja NotaEntradaFluxoTest):
- *   ./mvnw test -Dtest=NotasSaidaServicoTest -Dsalao.integracao=true
- */
 @EnabledIfSystemProperty(named = "salao.integracao", matches = "true")
 @SpringBootTest(properties = {
         "spring.datasource.url=jdbc:postgresql://localhost:5432/salao_scratch",
-        "spring.flyway.enabled=false",
         "spring.jpa.show-sql=false"
 })
 @AutoConfigureMockMvc
 class NotasSaidaServicoTest {
-
     @Autowired MockMvc mvc;
     @Autowired JdbcTemplate jdbc;
 
@@ -62,7 +53,6 @@ class NotasSaidaServicoTest {
 
     @Test
     void notaDeSaidaBaixaEstoqueGeraContasDeProdutoECancelaEstornando() throws Exception {
-        // 3 x R$ 35,00 com R$ 5,00 de desconto por unidade + R$ 10,00 de frete = 90 + 10 = 100
         enviar("/api/notas-saida", nota("55", "001", "123", shampoo, 3, "35", "5", ",\"valorFrete\":10,\"tipoFrete\":\"OUT\""))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.serie").value("1"))
@@ -71,7 +61,7 @@ class NotasSaidaServicoTest {
                 .andExpect(jsonPath("$.itens[0].descontoValor").value(15.0))
                 .andExpect(jsonPath("$.itens[0].valorUnitarioLiquido").value(30.0))
                 .andExpect(jsonPath("$.valorTotal").value(100.0));
-        assertEquals(10, estoque(shampoo)); // pendente não mexe no estoque
+        assertEquals(10, estoque(shampoo));
 
         String chave = "/api/notas-saida/55/1/123/" + cliente;
         mvc.perform(post(chave + "/confirmar"))
@@ -82,11 +72,10 @@ class NotasSaidaServicoTest {
                 .andExpect(jsonPath("$.contasReceber[0].tipoNota").value("PRODUTO"))
                 .andExpect(jsonPath("$.contasReceber[0].valor").value(50.0))
                 .andExpect(jsonPath("$.contasReceber[0].formaPagamento.formaPagamento").value("Pix"))
-                .andExpect(jsonPath("$.contasReceber[1].dataVencimento").value(hoje.minusDays(2).plusDays(60).toString())); // vence a partir da emissão
+                .andExpect(jsonPath("$.contasReceber[1].dataVencimento").value(hoje.minusDays(2).plusDays(60).toString()));
         mvc.perform(get("/api/notas-saida")).andExpect(jsonPath("$[0].situacao").value("CONFERIDA"));
         assertEquals(7, estoque(shampoo));
 
-        // conferida não é mais editada
         mvc.perform(put(chave).contentType(MediaType.APPLICATION_JSON).content(nota("55", "1", "123", shampoo, 1, "35", "0", "")))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.mensagem").value("A nota está com situação CONFERIDA e não pode mais ser editada."));
@@ -122,7 +111,7 @@ class NotasSaidaServicoTest {
 
     @Test
     void notaDeServicoGeraContasDeServicoSemMexerNoEstoque() throws Exception {
-        enviar("/api/notas-servico", nota("1", "1", "10", corte, 2, "80", "10", "")) // 2 x (80 - 10) = 140
+        enviar("/api/notas-servico", nota("1", "1", "10", corte, 2, "80", "10", ""))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.valorTotal").value(140.0))
                 .andExpect(jsonPath("$.itens[0].descricao").value("Corte feminino"));
@@ -155,15 +144,12 @@ class NotasSaidaServicoTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.mensagem").value("Já existe uma Nota de Saída com este Modelo / Série / Número para este cliente."));
 
-        // sem condição de pagamento a nota é salva, mas não é conferida
         enviar("/api/notas-saida", nota("55", "1", "2", shampoo, 1, "35", "0", "").replace("\"condicaoPagamentoId\":" + condicao3060, "\"condicaoPagamentoId\":null"))
                 .andExpect(status().isCreated());
         mvc.perform(post("/api/notas-saida/55/1/2/" + cliente + "/confirmar"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.mensagem").value("A nota de saída não possui uma condição de pagamento."));
     }
-
-    // ------------------------------------------------------------------ auxiliares
 
     private String nota(String modelo, String serie, String numero, long item, int qtd, String vu, String descUnit, String extras) {
         return """

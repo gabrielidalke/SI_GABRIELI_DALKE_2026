@@ -15,7 +15,6 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class FornecedorService {
-
     private final FornecedorRepository repository;
     private final ContasPagarRepository contasPagarRepository;
     private final CidadeRepository cidadeRepository;
@@ -55,13 +54,11 @@ public class FornecedorService {
         return FornecedorResponseDTO.from(repository.save(fornecedor));
     }
 
-    // Todos os campos da tela são gravados (antes vários se perdiam ao salvar)
     private void preencher(Fornecedor f, FornecedorRequestDTO dto, String tipo, String documento) {
         f.setTipoPessoa(tipo);
         f.setFornecedor(dto.fornecedor().trim());
         f.setNomeFantasia(vazioParaNulo(dto.nomeFantasia()));
         f.setCpfCnpj(documento);
-        // RG para pessoa física; inscrições (estadual e do substituto tributário) para jurídica
         f.setRg(TipoPessoa.soSeFisica(tipo, dto.rg()));
         f.setInscricaoEstadual(TipoPessoa.soSeJuridica(tipo, dto.inscricaoEstadual()));
         f.setInscEstSubstTrib(TipoPessoa.soSeJuridica(tipo, dto.inscEstSubstTrib()));

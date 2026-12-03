@@ -15,7 +15,6 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @Builder
 public class Transportadora {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -38,7 +37,6 @@ public class Transportadora {
     @Column(length = 9)
     private String cep;
 
-    // FISICA (CPF + RG) ou JURIDICA (CNPJ + Inscrição Estadual)
     @Builder.Default
     @Column(name = "tipo_pessoa", nullable = false, length = 8)
     private String tipoPessoa = "JURIDICA";

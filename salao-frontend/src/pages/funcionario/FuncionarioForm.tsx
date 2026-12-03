@@ -15,9 +15,6 @@ import CampoDecimal from '../../components/CampoDecimal';
 const sel: CSSProperties = { ...inputStyle, cursor: 'pointer' };
 const g12: CSSProperties = { display: 'grid', gridTemplateColumns: 'repeat(12, 1fr)', gap: 16, marginBottom: 24 };
 
-// Salário/comissão ficam como texto enquanto editados: guardar já como number faz o React
-// reescrever o valor a cada tecla (o "." do decimal some assim que é digitado, "2000.50" vira
-// "2000" na hora), e a única forma confiável de mudar o valor passa a ser a setinha.
 type FormState = Omit<Funcionario, 'salario' | 'percentualComissao'> & {
   cidadeId?: number;
   salario: string;
@@ -27,21 +24,18 @@ type FormState = Omit<Funcionario, 'salario' | 'percentualComissao'> & {
 export default function FuncionarioForm() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { sair, monitorar } = useAlteracoesPendentes(); // "Descartar alterações?" ao sair com algo alterado
+  const { sair, monitorar } = useAlteracoesPendentes();
   const [form, setForm] = useState<FormState>({
     nome: '', email: '', telefone: '', dataAdmissao: '', ativo: true, salario: '', percentualComissao: '', tipoPessoa: 'FISICA',
   });
   const [erro, setErro] = useState('');
   const topoRef = useRef<HTMLDivElement>(null);
 
-  // O formulário é longo: rola até o topo para a mensagem não ficar escondida
   const mostrarErro = (msg: string) => {
     setErro(msg);
     topoRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  // Limpa o erro ao editar qualquer campo, para uma mensagem de uma tentativa
-  // anterior não continuar na tela como se ainda valesse para o valor atual
   const set = (changes: Partial<FormState>) => {
     setForm(prev => ({ ...prev, ...changes }));
     setErro('');
@@ -66,7 +60,6 @@ export default function FuncionarioForm() {
 
   const juridica = form.tipoPessoa === 'JURIDICA';
 
-  // Ao escolher a função, o salário base dela vira a sugestão de salário (se ainda não foi digitado)
   const escolherFuncao = (funcaoId: number | undefined, funcao?: Funcao) => {
     set({ funcaoId, ...(funcao && form.salario === '' ? { salario: String(funcao.salarioBase) } : {}) });
   };
@@ -78,8 +71,6 @@ export default function FuncionarioForm() {
     if (!form.nome.trim()) { mostrarErro('Nome do funcionário é obrigatório.'); return; }
     if (!form.dataAdmissao) { mostrarErro('Data de admissão é obrigatória.'); return; }
     if (!form.funcaoId) { mostrarErro('Função é obrigatória.'); return; }
-    // Data apagada no input vira '' — manda sem o campo (null no backend).
-    // trim() nos campos com formato fixo (telefone/CEP) evita espaço colado no início/fim reprovar a validação
     const payload = {
       ...form,
       telefone: form.telefone.trim(),

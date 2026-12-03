@@ -120,6 +120,4 @@ LIMITACOES CONHECIDAS (bom saber responder se perguntarem)
 --------------------------------------------------------------------------------
 - Estoque de produto nao e debitado/creditado automaticamente por Compra/Venda
 - Validar Compra/Venda nao gera Contas a Pagar/Receber automaticamente
-- Flyway esta desabilitado (spring.flyway.enabled=false); algumas migrations
-  estao desatualizadas em relacao as entidades atuais (ex: coluna "juro")
 ================================================================================

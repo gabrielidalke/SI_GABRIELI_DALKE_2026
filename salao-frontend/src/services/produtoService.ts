@@ -21,9 +21,9 @@ export interface Produto {
   precoCusto?: number;
   custoMedio?: number;
   desconto?: number;
-  pesoBruto?: number;        // kg
-  pesoLiquido?: number;      // kg
-  quantidadeMinima?: number; // estoque mínimo
+  pesoBruto?: number;
+  pesoLiquido?: number;
+  quantidadeMinima?: number;
 }
 
 export const produtoService = {

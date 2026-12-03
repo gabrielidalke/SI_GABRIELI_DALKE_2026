@@ -11,7 +11,6 @@ import java.util.List;
 @RequestMapping("/api/contas-pagar-avulsa")
 @RequiredArgsConstructor
 public class ContaPagarAvulsaController {
-
     private final ContaPagarAvulsaService service;
 
     @GetMapping
@@ -25,7 +24,6 @@ public class ContaPagarAvulsaController {
         return service.criar(dto);
     }
 
-    // a conta avulsa não tem ID: é identificada por Fornecedor + Modelo + Série + Número
     @PostMapping("/{fornecedorId}/{modelo}/{serie}/{numero}/cancelar")
     public ContaPagarAvulsaResumoDTO cancelar(@PathVariable Long fornecedorId, @PathVariable String modelo,
                                               @PathVariable String serie, @PathVariable String numero) {

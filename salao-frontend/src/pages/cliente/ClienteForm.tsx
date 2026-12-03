@@ -36,8 +36,8 @@ const ToggleYN = ({ value, onChange }: { value: boolean; onChange: (v: boolean) 
 );
 
 interface Props {
-  embutido?: boolean;                  // aberto dentro de outra tela (ex.: Nota de Saída)
-  onSalvo?: (c: Cliente) => void;      // devolve o cliente criado para já ficar selecionado
+  embutido?: boolean;
+  onSalvo?: (c: Cliente) => void;
   onCancelar?: () => void;
 }
 
@@ -45,12 +45,11 @@ export default function ClienteForm({ embutido = false, onSalvo, onCancelar }: P
   const { id: idRota } = useParams();
   const id = embutido ? undefined : idRota;
   const navigate = useNavigate();
-  const { sair, monitorar } = useAlteracoesPendentes(); // "Descartar alterações?" ao sair com algo alterado
+  const { sair, monitorar } = useAlteracoesPendentes();
   const [form, setForm] = useState<Cliente>({ nome: '', ativo: true, tipoPessoa: 'FISICA' });
-  const [limiteCredito, setLimiteCredito] = useState(''); // texto enquanto digita (o ponto decimal não pode sumir)  const [erro, setErro] = useState('');
+  const [limiteCredito, setLimiteCredito] = useState('');   const [erro, setErro] = useState('');
   const topoRef = useRef<HTMLDivElement>(null);
 
-  // O formulário é longo: rola até o topo para a mensagem não ficar escondida
   const mostrarErro = (msg: string) => {
     setErro(msg);
     topoRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -65,8 +64,6 @@ export default function ClienteForm({ embutido = false, onSalvo, onCancelar }: P
     }
   }, [id]);
 
-  // Limpa o erro ao editar qualquer campo, para uma mensagem de uma tentativa
-  // anterior não continuar na tela como se ainda valesse para o valor atual
   const set = (changes: Partial<Cliente>) => {
     setForm(prev => ({ ...prev, ...changes }));
     setErro('');
@@ -85,7 +82,6 @@ export default function ClienteForm({ embutido = false, onSalvo, onCancelar }: P
     if (!form.email?.trim()) { mostrarErro('E-mail é obrigatório.'); return; }
     if (!form.condicaoPagamentoId) { mostrarErro('Condição de pagamento é obrigatória.'); return; }
     if (limiteCredito !== '' && !(Number(limiteCredito) >= 0)) { mostrarErro('Limite de crédito não pode ser negativo.'); return; }
-    // trim() nos campos com formato fixo (telefone/CEP) evita espaço colado no início/fim reprovar a validação
     const payload = {
       ...form,
       telefone: form.telefone?.trim(),
@@ -116,7 +112,6 @@ export default function ClienteForm({ embutido = false, onSalvo, onCancelar }: P
       <div style={{ ...card, padding: 32 }}>
         {erro && <p style={erroBanner}>{erro}</p>}
 
-        {/* ─── Dados Principais ─── */}
         <SectionHeader label="Dados Principais" />
         <div style={g12}>
           <div style={{ gridColumn: 'span 3' }}>
@@ -137,7 +132,6 @@ export default function ClienteForm({ embutido = false, onSalvo, onCancelar }: P
           </div>
         </div>
 
-        {/* ─── Dados Pessoais ─── */}
         <SectionHeader label={juridica ? 'Dados da Empresa' : 'Dados Pessoais'} />
         <div style={g12}>
           <div style={{ gridColumn: 'span 4' }}>
@@ -185,7 +179,6 @@ export default function ClienteForm({ embutido = false, onSalvo, onCancelar }: P
           </>)}
         </div>
 
-        {/* ─── Endereço ─── */}
         <SectionHeader label="Endereço" />
         <div style={g12}>
           <div style={{ gridColumn: 'span 6' }}>
@@ -217,7 +210,6 @@ export default function ClienteForm({ embutido = false, onSalvo, onCancelar }: P
           </div>
         </div>
 
-        {/* ─── Contato ─── */}
         <SectionHeader label="Contato" />
         <div style={g12}>
           <div style={{ gridColumn: 'span 4' }}>
@@ -230,7 +222,6 @@ export default function ClienteForm({ embutido = false, onSalvo, onCancelar }: P
           </div>
         </div>
 
-        {/* ─── Financeiro ─── */}
         <SectionHeader label="Financeiro" />
         <div style={g12}>
           <div style={{ gridColumn: 'span 6' }}>
@@ -245,7 +236,6 @@ export default function ClienteForm({ embutido = false, onSalvo, onCancelar }: P
           </div>
         </div>
 
-        {/* ─── Observações ─── */}
         <SectionHeader label="Observações" />
         <div style={{ marginBottom: 32 }}>
           <textarea

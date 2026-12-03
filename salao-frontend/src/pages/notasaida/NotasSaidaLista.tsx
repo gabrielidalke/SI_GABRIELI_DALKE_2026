@@ -19,7 +19,6 @@ const aBtn = (bg: string, color: string): CSSProperties => ({
   fontSize: 12, fontWeight: 600, fontFamily: 'Lato, sans-serif', marginRight: 4,
 });
 
-// Lista das Notas de Saída ou de Serviço: igual à de Notas de Entrada, só com "Cancelar"
 export default function NotasSaidaLista({ tipo }: { tipo: TipoNotaSaida }) {
   const navigate = useNavigate();
   const [lista, setLista] = useState<NotaSaidaResumo[]>([]);
@@ -69,7 +68,6 @@ export default function NotasSaidaLista({ tipo }: { tipo: TipoNotaSaida }) {
                     <span style={{ backgroundColor: sc.bg, color: sc.color, padding: '4px 12px', borderRadius: 20, fontSize: 12, fontWeight: 600 }}>{sc.label}</span>
                   </td>
                   <td style={td}>
-                    {/* a nota não é editada nem excluída pela lista: só cancelada (com motivo) */}
                     {n.situacao !== 'CANCELADA' && (
                       <button style={aBtn('#F8D7DA', '#721C24')} onClick={() => navigate(`${caminhoTelaNotaSaida(tipo, n)}?cancelar=1`)}>Cancelar</button>
                     )}

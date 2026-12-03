@@ -16,7 +16,6 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @Builder
 public class Fornecedor {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -42,7 +41,6 @@ public class Fornecedor {
     @Column(name = "inscricao_estadual", length = 20)
     private String inscricaoEstadual;
 
-    // FISICA (CPF + RG) ou JURIDICA (CNPJ + Inscrição Estadual)
     @Builder.Default
     @Column(name = "tipo_pessoa", nullable = false, length = 8)
     private String tipoPessoa = "JURIDICA";

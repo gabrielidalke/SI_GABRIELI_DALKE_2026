@@ -6,7 +6,7 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 public record FornecedorRequestDTO(
-        String tipoPessoa, // FISICA ou JURIDICA (vazio = JURIDICA)
+        String tipoPessoa,
         @NotBlank(message = "Nome do fornecedor é obrigatório")
         @Size(min = 3, max = 150, message = "Nome do fornecedor deve ter entre 3 e 150 caracteres") String fornecedor,
         @Size(max = 150, message = "Nome fantasia deve ter no máximo 150 caracteres") String nomeFantasia,

@@ -10,7 +10,6 @@ public interface ContasPagarRepository extends JpaRepository<ContasPagar, Long> 
     List<ContasPagar> findByFornecedorId(Long fornecedorId);
     List<ContasPagar> findBySituacao(String situacao);
 
-    // Contas lançadas pela confirmação de uma Nota de Entrada, na ordem de vencimento
     @Query("""
             select c from ContasPagar c
             where c.notaNumero = :numero and c.notaSerie = :serie
@@ -20,7 +19,6 @@ public interface ContasPagarRepository extends JpaRepository<ContasPagar, Long> 
     List<ContasPagar> findByNota(@Param("numero") Integer numero, @Param("serie") Integer serie,
                                  @Param("modelo") Integer modelo, @Param("fornecedorId") Long fornecedorId);
 
-    // Contas a Pagar Avulsa (uma por parcela do documento)
     List<ContasPagar> findByAvulsaNumeroIsNotNullOrderByIdDesc();
 
     @Query("""

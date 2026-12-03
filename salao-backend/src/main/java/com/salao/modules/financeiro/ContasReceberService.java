@@ -14,7 +14,6 @@ import java.util.Objects;
 @Service
 @RequiredArgsConstructor
 public class ContasReceberService {
-
     private final ContasReceberRepository repository;
     private final ClienteRepository clienteRepository;
     private final ParcelaRepository parcelaRepository;
@@ -123,7 +122,6 @@ public class ContasReceberService {
         return dataRecebimento;
     }
 
-    // Copia os termos da condição da parcela; alterar a condição depois não mexe nas contas já lançadas
     private void aplicarCondicao(ContasReceber conta, Parcela parcela) {
         var condicao = parcela != null ? parcela.getCondicaoPagamento() : null;
         conta.setPercentualDesconto(condicao != null ? condicao.getDesconto() : BigDecimal.ZERO);

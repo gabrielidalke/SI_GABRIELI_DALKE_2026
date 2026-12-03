@@ -11,7 +11,6 @@ const OPCOES: { valor: TipoPessoa; rotulo: string }[] = [
   { valor: 'JURIDICA', rotulo: 'Jurídica' },
 ];
 
-// Pessoa física ou jurídica: troca os campos do formulário (CPF/RG ou CNPJ/Inscrição Estadual)
 export default function TipoPessoaToggle({ value, onChange, disabled }: Props) {
   return (
     <div style={{ display: 'flex', borderRadius: 8, overflow: 'hidden', border: '1px solid #E8D5CC', width: 'fit-content', marginTop: 2 }}>

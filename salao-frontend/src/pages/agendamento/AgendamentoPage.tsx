@@ -100,7 +100,6 @@ export default function AgendamentoPage() {
 
   return (
     <div style={{ padding: 32, width: '100%', maxWidth: '100%', boxSizing: 'border-box' }}>
-      {/* Cabeçalho */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 28 }}>
         <div>
           <h2 style={{ fontFamily: 'Playfair Display, serif', fontSize: 28, color: '#3D2B1F', margin: 0 }}>Agendamentos</h2>
@@ -111,7 +110,6 @@ export default function AgendamentoPage() {
         </button>
       </div>
 
-      {/* Filtro de data refinado */}
       <div style={{ display: 'inline-flex', alignItems: 'center', gap: 12, backgroundColor: 'white', borderRadius: 10, border: '1px solid #F0E6DC', padding: '10px 18px', boxShadow: '0 1px 4px rgba(0,0,0,0.04)', marginBottom: 24 }}>
         <Calendar size={16} color="#C97B6B" />
         <CampoData value={data} onChange={setData} style={{ width: 170 }} />
@@ -120,23 +118,19 @@ export default function AgendamentoPage() {
         </span>
       </div>
 
-      {/* Cards de agendamento */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         {agendamentos.map(ag => {
           const sc = statusCfg[ag.status] ?? statusCfg.AGENDADO;
           return (
             <div key={ag.id} style={{ backgroundColor: 'white', borderRadius: 12, border: '1px solid #F0E6DC', padding: '16px 20px', boxShadow: '0 1px 6px rgba(0,0,0,0.04)', display: 'flex', alignItems: 'center', gap: 18 }}>
-              {/* Hora */}
               <div style={{ minWidth: 68, textAlign: 'center', flexShrink: 0 }}>
                 <div style={{ fontSize: 24, fontWeight: 700, color: '#C97B6B', fontFamily: 'Playfair Display, serif', lineHeight: 1 }}>
                   {horaStr(ag.dataHora)}
                 </div>
               </div>
 
-              {/* Divisor */}
               <div style={{ width: 1, alignSelf: 'stretch', backgroundColor: '#F0E6DC', flexShrink: 0 }} />
 
-              {/* Conteúdo */}
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontWeight: 600, color: '#3D2B1F', fontSize: 15, marginBottom: 2 }}>{ag.cliente?.nome ?? '—'}</div>
                 <div style={{ fontSize: 13, color: '#8B6E63', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
@@ -148,7 +142,6 @@ export default function AgendamentoPage() {
                 </div>
               </div>
 
-              {/* Status + Ações */}
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 8, flexShrink: 0 }}>
                 <span style={{ backgroundColor: sc.bg, color: sc.color, padding: '4px 12px', borderRadius: 20, fontSize: 12, fontWeight: 600 }}>
                   {sc.label}
@@ -187,7 +180,6 @@ export default function AgendamentoPage() {
         </div>
       )}
 
-      {/* Modal */}
       {modalAberto && (
         <div style={modalOverlay}>
           <div style={{ backgroundColor: 'white', borderRadius: 16, width: '100%', maxWidth: 580, maxHeight: '90vh', overflowY: 'auto', padding: 36, boxShadow: '0 8px 40px rgba(0,0,0,0.15)' }}>
@@ -209,7 +201,6 @@ export default function AgendamentoPage() {
                   <input style={inputStyle} placeholder="hh:mm" inputMode="numeric" maxLength={5}
                     value={form.dataHora.slice(11, 16)}
                     onChange={e => {
-                      // só números, com os dois pontos colocados sozinhos (24h: 14:30)
                       const n = e.target.value.replace(/[^0-9]/g, '').slice(0, 4);
                       const hora = n.length > 2 ? `${n.slice(0, 2)}:${n.slice(2)}` : n;
                       setForm(p => ({ ...p, dataHora: `${p.dataHora.slice(0, 10) || ''}T${hora}` }));

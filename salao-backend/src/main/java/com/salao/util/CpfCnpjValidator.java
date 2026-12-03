@@ -1,7 +1,6 @@
 package com.salao.util;
 
 public final class CpfCnpjValidator {
-
     private CpfCnpjValidator() {
     }
 
@@ -55,8 +54,6 @@ public final class CpfCnpjValidator {
         return digito2 == nums[13];
     }
 
-    // Forma gravada no banco (000.000.000-00 ou 00.000.000/0000-00): "123.456.789-09" e "12345678909" viram
-    // o mesmo texto, então a duplicidade é detectada. Assume documento já validado.
     public static String formatar(String documento) {
         if (documento == null || documento.isBlank()) return null;
         String d = documento.replaceAll("\\D", "");

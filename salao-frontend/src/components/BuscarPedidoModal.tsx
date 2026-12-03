@@ -7,13 +7,11 @@ import { num2 } from '../utils/itensCompra';
 const dataBR = (iso: string) => iso.split('-').reverse().join('/');
 
 interface Props {
-  // Quando o fornecedor da nota já foi validado, só os pedidos dele aparecem
   fornecedorId?: number | null;
   onSelecionar: (pedido: PedidoCompra) => void;
   onClose: () => void;
 }
 
-// Lista os pedidos que ainda têm algo a receber (ABERTA e PARCIAL)
 export default function BuscarPedidoModal({ fornecedorId, onSelecionar, onClose }: Props) {
   const [pedidos, setPedidos] = useState<PedidoCompra[] | null>(null);
   const [erro, setErro] = useState('');

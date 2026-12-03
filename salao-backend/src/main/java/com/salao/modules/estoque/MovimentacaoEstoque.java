@@ -15,7 +15,6 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @Builder
 public class MovimentacaoEstoque {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -33,7 +32,6 @@ public class MovimentacaoEstoque {
     @Column(name = "saldo_anterior")
     private Integer saldoAnterior;
 
-    // Saldo posterior ao movimento
     @Column(name = "saldo_resultante", nullable = false)
     private Integer saldoResultante;
 
@@ -52,7 +50,6 @@ public class MovimentacaoEstoque {
     @Column(name = "origem_id")
     private Long origemId;
 
-    // Documento de origem legível (ex.: "Nota de Entrada 12345/1 (mod. 55) - Fornecedor 10")
     @Column(length = 120)
     private String documento;
 

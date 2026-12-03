@@ -4,7 +4,6 @@ const API = 'http://localhost:8080/api';
 
 export type SituacaoPedido = 'ABERTA' | 'PARCIAL' | 'CONCLUIDA';
 
-// Assim como a nota, o Pedido de Compra é identificado por Modelo + Série + Número + Fornecedor
 export interface PedidoCompraChave {
   modelo: number;
   serie: number;
@@ -16,14 +15,14 @@ export interface PedidoCompraItem {
   produtoId: number;
   produtoNome?: string;
   unidade?: string;
-  classificacaoContaId?: number | null; // pedidos antigos (antes de 02/10) não têm
+  classificacaoContaId?: number | null;
   classificacaoNome?: string | null;
   quantidade: number;
   valorUnitario: number;
   valorBruto: number;
   descontoPercentual: number;
   descontoValor: number;
-  descontoUnitario?: number;      // o desconto sai do valor unitário
+  descontoUnitario?: number;
   valorUnitarioLiquido?: number;
   valorLiquido: number;
   quantidadeRecebida: number;
@@ -38,7 +37,7 @@ export interface PedidoCompra {
   observacoes?: string | null;
   situacao: SituacaoPedido;
   condicaoPagamento?: { id: number; condicao: string } | null;
-  valorProdutos: number; // bruto
+  valorProdutos: number;
   valorDesconto: number;
   valorLiquido: number;
   valorFrete: number;
@@ -61,7 +60,7 @@ export interface PedidoCompraRequest extends PedidoCompraChave {
     quantidade: number;
     valorUnitario: number;
     descontoPercentual: number;
-    descontoUnitario?: number; // R$ por unidade; quando vem, manda sobre o percentual
+    descontoUnitario?: number;
   }[];
 }
 

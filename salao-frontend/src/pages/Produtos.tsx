@@ -16,9 +16,6 @@ const ToggleYN = ({ value, onChange }: { value: boolean; onChange: (v: boolean) 
   </div>
 );
 
-// Preço/estoque/desconto ficam como texto enquanto o campo é editado: guardar já como number
-// faz o React reescrever o valor a cada tecla (o "." do decimal some assim que é digitado,
-// "45.9" vira "45" na hora), e a única forma confiável de mudar o valor passa a ser a setinha.
 interface FormState {
   nome: string;
   precoVenda: string;
@@ -49,7 +46,7 @@ export default function Produtos() {
   const [termoBusca, setTermoBusca] = useState('');
   const [erro, setErro] = useState('');
   const formRef = useRef<HTMLDivElement>(null);
-  const { monitorar, limpar } = useAlteracoesPendentes(); // "Descartar alterações?" ao sair com algo alterado
+  const { monitorar, limpar } = useAlteracoesPendentes();
 
   useEffect(() => {
     produtoService.listar().then(r => setLista(r.data)).catch(() => {});
@@ -149,7 +146,6 @@ export default function Produtos() {
           </p>
         )}
 
-        {/* Linha 1: Código, Produto, Categoria, Ativo */}
         <div style={g12}>
           <div style={{ gridColumn: 'span 2' }}>
             <label style={labelStyle}>Código</label>
@@ -178,7 +174,6 @@ export default function Produtos() {
           </div>
         </div>
 
-        {/* Linha 2: Marca, Unidade de Medida, NCM/SH */}
         <div style={g12}>
           <div style={{ gridColumn: 'span 4' }}>
             <label style={labelStyle}>Marca *</label>
@@ -194,7 +189,6 @@ export default function Produtos() {
           </div>
         </div>
 
-        {/* Linha 3: Valor Venda, Preço Custo, Estoque, Desconto */}
         <div style={g12}>
           <div style={{ gridColumn: 'span 3' }}>
             <label style={labelStyle}>Valor Venda (R$) *</label>

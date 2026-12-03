@@ -17,14 +17,10 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-// Tela "Registros": toda inclusão, alteração ou exclusão que deu certo nos cadastros vira um log
-// (CRIOU / EDITOU / EXCLUIU, e as ações das telas: CONFIRMOU, CANCELOU, PAGOU...).
-// Nota de Entrada e Pedido de Compra já registram no próprio serviço, com a chave da nota.
 @Slf4j
 @Component
 @RequiredArgsConstructor
 public class LogRequisicoesFilter extends OncePerRequestFilter {
-
     private static final Set<String> JA_REGISTRAM_NO_SERVICO = Set.of("notas-entrada", "pedidos-compra", "contas-pagar-avulsa", "notas-saida", "notas-servico", "logs");
 
     private static final Map<String, String> ENTIDADES = Map.ofEntries(
@@ -54,12 +50,10 @@ public class LogRequisicoesFilter extends OncePerRequestFilter {
             Map.entry("unidades-medida", "Unidades de Medida"),
             Map.entry("vendas", "Vendas"));
 
-    // Última parte da URL (POST /api/contas-pagar/5/pagar) -> ação do log
     private static final Map<String, String> ACOES_DE_TELA = Map.of(
             "cancelar", "CANCELOU", "confirmar", "CONFIRMOU", "pagar", "PAGOU", "receber", "RECEBEU",
             "concluir", "CONCLUIU", "validar", "VALIDOU", "gerar-nfe", "GEROU", "transporte", "EDITOU");
 
-    // Primeiro texto "de nome" da resposta, para a descrição ficar "Criou Clientes: Maria"
     private static final Pattern NOME = Pattern.compile(
             "\"(nome|cliente|fornecedor|marca|categoria|produto|servico|condicao|formaPagamento|funcao|pais|estado|cidade"
                     + "|unidadeMedida|classificacao|descricao|ncm)\"\\s*:\\s*\"([^\"]{1,80})\"");
@@ -107,7 +101,6 @@ public class LogRequisicoesFilter extends OncePerRequestFilter {
             logService.registrar(entidade.length() > 40 ? entidade.substring(0, 40) : entidade, acao,
                     descricao.length() > 300 ? descricao.substring(0, 300) : descricao.toString());
         } catch (Exception e) {
-            // o log nunca pode derrubar a operação que já deu certo
             log.warn("Não foi possível gravar o log de {} {}: {}", request.getMethod(), request.getRequestURI(), e.getMessage());
         }
     }

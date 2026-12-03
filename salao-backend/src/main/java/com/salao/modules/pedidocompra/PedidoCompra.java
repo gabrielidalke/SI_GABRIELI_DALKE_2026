@@ -18,11 +18,9 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @Builder
 public class PedidoCompra {
-
     @EmbeddedId
     private PedidoCompraId id;
 
-    // Somente leitura: a coluna fornecedor_id já faz parte da chave
     @ManyToOne
     @JoinColumn(name = "fornecedor_id", insertable = false, updatable = false)
     private Fornecedor fornecedor;
@@ -33,7 +31,6 @@ public class PedidoCompra {
     @Column(length = 500)
     private String observacoes;
 
-    // Vem do fornecedor ao escolhê-lo, mas pode ser trocada
     @ManyToOne
     @JoinColumn(name = "condicao_pagamento_id")
     private CondicaoPagamento condicaoPagamento;
@@ -50,7 +47,6 @@ public class PedidoCompra {
     @Column(name = "outras_despesas", nullable = false, precision = 12, scale = 2)
     private BigDecimal outrasDespesas = BigDecimal.ZERO;
 
-    // ABERTA, PARCIAL ou CONCLUIDA (recalculada a partir das quantidades recebidas)
     @Builder.Default
     @Column(nullable = false, length = 10)
     private String situacao = "ABERTA";

@@ -3,7 +3,6 @@ import { fornecedorService, type Fornecedor } from '../services/fornecedorServic
 import { transportadoraService, type Transportadora } from '../services/transportadoraService';
 import { clienteService, type Cliente } from '../services/clienteService';
 
-// Funções fora dos componentes para o ModalBusca não recarregar a lista a cada renderização
 const carregarFornecedores = () => fornecedorService.listar().then(r => r.data.filter(f => f.ativo !== false));
 const carregarTransportadoras = () => transportadoraService.listar().then(r => r.data.filter(t => t.ativo !== false));
 const carregarClientes = () => clienteService.listar().then(r => r.data.filter(c => c.ativo !== false));
@@ -11,7 +10,7 @@ const carregarClientes = () => clienteService.listar().then(r => r.data.filter(c
 interface PopupProps<T> {
   onSelecionar: (item: T) => void;
   onClose: () => void;
-  onNovo?: () => void; // mostra o botão de cadastrar um novo sem sair da tela
+  onNovo?: () => void;
 }
 
 export function BuscarFornecedorModal({ onSelecionar, onClose, onNovo }: PopupProps<Fornecedor>) {

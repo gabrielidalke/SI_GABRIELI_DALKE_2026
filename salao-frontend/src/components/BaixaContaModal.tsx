@@ -6,7 +6,6 @@ import { labelStyle, modalOverlay, modalBox, btnPrimary, btnCancel, erroBanner }
 import CampoData from './CampoData';
 import { num2 } from '../utils/itensCompra';
 
-// Data local (toISOString é UTC: à noite no Brasil já seria "amanhã" e o backend recusaria como futura)
 function hoje() {
   const d = new Date();
   return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
@@ -53,7 +52,6 @@ export default function BaixaContaModal({ tipo, descricao, calcular, confirmar, 
         setErro(mensagemErro(e, 'Erro ao calcular.'));
       });
     return () => { ativo = false; };
-    // calcular muda a cada render do pai; só a data dispara um novo cálculo
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data]);
 

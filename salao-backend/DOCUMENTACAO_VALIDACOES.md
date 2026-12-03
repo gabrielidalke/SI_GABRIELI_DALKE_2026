@@ -390,7 +390,7 @@ Regras de negócio (`VendaService`):
 - CPF/CNPJ só com números e pontuação, validado pelo dígito verificador e **gravado formatado** (`000.000.000-00` / `00.000.000/0000-00`); duplicidade barrada mesmo se um vier com máscara e o outro sem: **"Já existe um fornecedor/uma transportadora cadastrada com este CPF/CNPJ."**
 - Fornecedor com notas de entrada ou pedidos de compra não pode ser excluído (antes dava erro de chave estrangeira).
 
-**Tipos no banco (ver `atualizacao_2026-10-06_contas_pagar_nota.sql`)**: `contas_pagar.valor` e derivados passaram de `DECIMAL(10,2)` para `DECIMAL(12,2)` (igual ao total da nota); `situacao` e a chave da nota ganharam `CHECK`; `cep` → `VARCHAR(9)`, `fone` → `VARCHAR(15)`, `inscricao_estadual` → `VARCHAR(20)`; índice para listar as contas de uma nota.
+**Tipos no banco (`schema.sql`)**: `contas_pagar.valor` e derivados passaram de `DECIMAL(10,2)` para `DECIMAL(12,2)` (igual ao total da nota); `situacao` e a chave da nota ganharam `CHECK`; `cep` → `VARCHAR(9)`, `fone` → `VARCHAR(15)`, `inscricao_estadual` → `VARCHAR(20)`; índice para listar as contas de uma nota.
 
 
 ## Atualização 06/11/2026 — Regras e módulos do projeto de referência
@@ -410,7 +410,7 @@ Regras de negócio (`VendaService`):
 
 **Contas a Receber**: coluna e filtro **Tipo** (Produto / Serviço); contas geradas por nota não são editadas nem excluídas.
 
-**Banco (`atualizacao_2026-11-06_padrao_referencia.sql`)**: tipo de frete OUT; colunas da conta avulsa em `contas_pagar`; tabelas `notas_saida`, `notas_saida_itens`, `notas_servico`, `notas_servico_itens`; colunas de tipo/nota/parcela/forma em `contas_receber`.
+**Banco (`schema.sql`)**: tipo de frete OUT; colunas da conta avulsa em `contas_pagar`; tabelas `notas_saida`, `notas_saida_itens`, `notas_servico`, `notas_servico_itens`; colunas de tipo/nota/parcela/forma em `contas_receber`.
 
 
 ## Atualização 13/11/2026 — Cadastros rápidos e custo médio (projeto de referência, commit de 09/11)

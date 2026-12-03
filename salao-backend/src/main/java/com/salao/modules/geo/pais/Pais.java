@@ -15,7 +15,6 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @Builder
 public class Pais {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -35,7 +34,7 @@ public class Pais {
     private String moeda;
 
     @Column(length = 6)
-    private String ddi; // código de discagem internacional (+55)
+    private String ddi;
 
     @Column(name = "ativo")
     @Builder.Default

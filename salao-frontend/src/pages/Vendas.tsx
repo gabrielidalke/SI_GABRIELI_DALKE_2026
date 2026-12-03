@@ -30,9 +30,6 @@ interface ClienteOpt { id: number; nome: string; }
 interface ProdutoOpt { id: number; nome: string; precoVenda: number; }
 interface CondicaoPagamentoOpt { id: number; condicao: string; }
 
-// Quantidade/preço ficam como texto enquanto editados: guardar já como number faz o React
-// reescrever o valor a cada tecla (o "." do decimal some assim que é digitado, "35.5" vira
-// "35" na hora), e a única forma confiável de mudar o valor passa a ser a setinha.
 interface ItemLocal {
   _key: number;
   produtoId: number | '';

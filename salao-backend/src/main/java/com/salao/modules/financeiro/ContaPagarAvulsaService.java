@@ -18,12 +18,9 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Objects;
 
-// Conta a Pagar Avulsa (igual ao projeto de referência): o documento gera uma conta a pagar por parcela.
-// As parcelas são pagas pela tela de Contas a Pagar; o cancelamento é do documento inteiro.
 @Service
 @RequiredArgsConstructor
 public class ContaPagarAvulsaService {
-
     private static final LocalDate DATA_MINIMA = LocalDate.of(2000, 1, 1);
 
     private final ContasPagarRepository repository;
@@ -70,7 +67,6 @@ public class ContaPagarAvulsaService {
             throw new RuntimeException("A soma das parcelas (R$ " + soma.setScale(2, RoundingMode.HALF_UP)
                     + ") deve ser igual ao Valor Original (R$ " + original + ").");
 
-        // parcela da condição (para a forma de pagamento padrão), pela ordem
         List<Parcela> daCondicao = condicao.getParcelas().stream()
                 .sorted(Comparator.comparing(Parcela::getNumeroParcela)).toList();
         int total = dto.parcelas().size();
@@ -105,7 +101,6 @@ public class ContaPagarAvulsaService {
         return resumo(repository.findAvulsa(dto.fornecedorId(), modelo, serie, numero));
     }
 
-    // Cancela o documento inteiro; não é possível se alguma parcela já foi paga
     @Transactional
     public ContaPagarAvulsaResumoDTO cancelar(Long fornecedorId, String modelo, String serie, String numero) {
         var contas = repository.findAvulsa(fornecedorId, semZerosAEsquerda(modelo), semZerosAEsquerda(serie), semZerosAEsquerda(numero));
@@ -148,7 +143,6 @@ public class ContaPagarAvulsaService {
         return "Avulsa " + numero + "/" + serie + " (mod. " + modelo + ")";
     }
 
-    // "001" e "1" são a mesma série
     private static String semZerosAEsquerda(String s) {
         return s == null ? "" : s.trim().replaceFirst("^0+(?=\\d)", "");
     }

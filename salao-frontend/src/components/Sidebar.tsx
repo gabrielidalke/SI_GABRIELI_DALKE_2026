@@ -26,7 +26,6 @@ export default function Sidebar() {
     fiscalRotas.some(p => location.pathname.startsWith(p))
   );
 
-  // /contas-pagar não pode ficar marcado em /contas-pagar-avulsa
   const ativo = (path: string) => location.pathname === path || location.pathname.startsWith(path + '/');
 
   const mainItems = [
@@ -58,7 +57,6 @@ export default function Sidebar() {
       zIndex: 100,
       overflowY: 'auto',
     }}>
-      {/* Logo */}
       <div style={{ padding: '24px 20px 18px', borderBottom: '1px solid #F0E6DC' }}>
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 5 }}>
           <span style={{ fontFamily: 'Playfair Display, serif', fontSize: 20, color: '#C97B6B', fontStyle: 'italic' }}>✦ Salão</span>
@@ -67,7 +65,6 @@ export default function Sidebar() {
         <p style={{ fontSize: 11, color: '#8B6E63', marginTop: 3, letterSpacing: 0.5 }}>Sistema de Gestão</p>
       </div>
 
-      {/* Nav */}
       <nav style={{ padding: '12px 8px', flex: 1 }}>
         {mainItems.map(item => (
           <button
@@ -82,7 +79,6 @@ export default function Sidebar() {
 
         <div style={{ height: 1, backgroundColor: '#F0E6DC', margin: '10px 8px' }} />
 
-        {/* Financeiro */}
         <button
           onClick={() => setFinanceiroAberto(v => !v)}
           className="sidebar-group"
@@ -118,7 +114,6 @@ export default function Sidebar() {
 
         <div style={{ height: 1, backgroundColor: '#F0E6DC', margin: '10px 8px' }} />
 
-        {/* Localização */}
         <button
           onClick={() => setLocalizacaoAberto(v => !v)}
           className="sidebar-group"
@@ -151,7 +146,6 @@ export default function Sidebar() {
 
         <div style={{ height: 1, backgroundColor: '#F0E6DC', margin: '10px 8px' }} />
 
-        {/* Fiscal */}
         <button
           onClick={() => setFiscalAberto(v => !v)}
           className="sidebar-group"

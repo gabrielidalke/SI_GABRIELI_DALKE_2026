@@ -1,12 +1,12 @@
 -- Script de criação do banco de dados do sistema Salão (SI_GABRIELI_DALKE_2026).
--- Criação manual do banco, conforme solicitado pelo professor da disciplina de
--- Sistemas de Informação (sem uso de ferramenta de migration automática).
---
--- Ordem das tabelas respeita as dependências de chave estrangeira.
+-- Banco criado manualmente, conforme solicitado na disciplina de Sistemas de Informação.
+-- Depois de criar as tabelas, execute dados_iniciais.sql.
 
 CREATE DATABASE salao_db;
 
 \c salao_db
+
+SET client_encoding = 'UTF8';
 
 -- ============================================================
 -- Localização
@@ -18,7 +18,7 @@ CREATE TABLE paises (
     sigla         VARCHAR(5),
     nacionalidade VARCHAR(100),
     moeda         VARCHAR(50),
-    ddi           VARCHAR(6),                  -- discagem internacional (+55)
+    ddi           VARCHAR(6),
     ativo         BOOLEAN       NOT NULL DEFAULT TRUE,
     criado_em     TIMESTAMP     NOT NULL DEFAULT NOW(),
     atualizado_em TIMESTAMP
@@ -38,7 +38,7 @@ CREATE TABLE cidades (
     id            BIGSERIAL     PRIMARY KEY,
     nome          VARCHAR(100)  NOT NULL,
     codigo_ibge   VARCHAR(10),
-    ddd           VARCHAR(3),                  -- discagem da região (45)
+    ddd           VARCHAR(3),
     ativo         BOOLEAN       NOT NULL DEFAULT TRUE,
     criado_em     TIMESTAMP     NOT NULL DEFAULT NOW(),
     atualizado_em TIMESTAMP,
@@ -105,12 +105,6 @@ CREATE TABLE classificacoes_conta (
     atualizado_em TIMESTAMP
 );
 
-INSERT INTO classificacoes_conta (nome) VALUES
-    ('Mercadoria para Revenda'),
-    ('Material de Uso e Consumo'),
-    ('Ativo Imobilizado'),
-    ('Serviço Contratado');
-
 -- ============================================================
 -- Pessoas
 -- ============================================================
@@ -127,9 +121,9 @@ CREATE TABLE clientes (
     bairro          VARCHAR(50),
     cep             VARCHAR(9),
     tipo_pessoa     VARCHAR(8)   NOT NULL DEFAULT 'FISICA' CHECK (tipo_pessoa IN ('FISICA', 'JURIDICA')),
-    cpf_cnpj        VARCHAR(18)  UNIQUE,     -- CPF (física) ou CNPJ (jurídica), gravado formatado
-    rg              VARCHAR(14),             -- pessoa física
-    inscricao_estadual VARCHAR(20),          -- pessoa jurídica
+    cpf_cnpj        VARCHAR(18)  UNIQUE,
+    rg              VARCHAR(14),
+    inscricao_estadual VARCHAR(20),
     data_nascimento DATE,
     sexo            VARCHAR(1),
     estado_civil    VARCHAR(20),
@@ -139,10 +133,9 @@ CREATE TABLE clientes (
     criado_em       TIMESTAMP    NOT NULL DEFAULT NOW(),
     atualizado_em   TIMESTAMP,
     cidade_id       BIGINT REFERENCES cidades(id),
-    condicao_pagamento_id BIGINT          -- FK criada depois de condicoes_pagamento (logo abaixo)
+    condicao_pagamento_id BIGINT
 );
 
--- Função/cargo do funcionário com o salário base
 CREATE TABLE funcoes (
     id            BIGSERIAL     PRIMARY KEY,
     funcao        VARCHAR(60)   NOT NULL UNIQUE,
@@ -159,7 +152,7 @@ CREATE TABLE funcionarios (
     email               VARCHAR(100) NOT NULL,
     telefone            VARCHAR(20)  NOT NULL,
     tipo_pessoa         VARCHAR(8)   NOT NULL DEFAULT 'FISICA' CHECK (tipo_pessoa IN ('FISICA', 'JURIDICA')),
-    cpf_cnpj            VARCHAR(18)  UNIQUE,     -- CPF (física) ou CNPJ (jurídica, ex.: MEI)
+    cpf_cnpj            VARCHAR(18)  UNIQUE,
     rg                  VARCHAR(20),
     inscricao_estadual  VARCHAR(20),
     data_nascimento     DATE,
@@ -207,7 +200,6 @@ CREATE TABLE condicoes_pagamento (
     atualizado_em TIMESTAMP
 );
 
--- clientes é criada antes de condicoes_pagamento, então a chave estrangeira vem aqui
 ALTER TABLE clientes ADD CONSTRAINT fk_cliente_condicao_pagamento
     FOREIGN KEY (condicao_pagamento_id) REFERENCES condicoes_pagamento(id);
 
@@ -232,17 +224,17 @@ CREATE TABLE fornecedores (
     tipo_pessoa           VARCHAR(8)   NOT NULL DEFAULT 'JURIDICA' CHECK (tipo_pessoa IN ('FISICA', 'JURIDICA')),
     fornecedor            VARCHAR(150) NOT NULL,
     nome_fantasia         VARCHAR(150),
-    cpf_cnpj              VARCHAR(18)  UNIQUE,   -- gravado formatado (000.000.000-00 / 00.000.000/0000-00)
-    rg                    VARCHAR(20),           -- pessoa física
-    inscricao_estadual    VARCHAR(20),           -- pessoa jurídica
-    insc_est_subst_trib   VARCHAR(20),           -- inscrição estadual do substituto tributário (jurídica)
+    cpf_cnpj              VARCHAR(18)  UNIQUE,
+    rg                    VARCHAR(20),
+    inscricao_estadual    VARCHAR(20),
+    insc_est_subst_trib   VARCHAR(20),
     inscricao_municipal   VARCHAR(20),
     endereco              VARCHAR(200),
     numero                VARCHAR(10),
     complemento           VARCHAR(100),
     bairro                VARCHAR(100),
-    cep                   VARCHAR(9),            -- 00000-000
-    fone                  VARCHAR(15),           -- (00) 00000-0000
+    cep                   VARCHAR(9),
+    fone                  VARCHAR(15),
     celular               VARCHAR(15),
     email                 VARCHAR(150),
     contato               VARCHAR(100),
@@ -261,12 +253,12 @@ CREATE TABLE produtos (
     descricao          VARCHAR(255),
     preco_venda        DECIMAL(10,2) NOT NULL,
     preco_custo        DECIMAL(10,2),
-    custo_medio        DECIMAL(12,4) NOT NULL DEFAULT 0 CHECK (custo_medio >= 0),  -- média ponderada das entradas
+    custo_medio        DECIMAL(12,4) NOT NULL DEFAULT 0 CHECK (custo_medio >= 0),
     desconto           DECIMAL(5,2)  NOT NULL DEFAULT 0,
     quantidade         INT           NOT NULL DEFAULT 0,
-    quantidade_minima  INT           NOT NULL DEFAULT 0 CHECK (quantidade_minima >= 0),  -- estoque mínimo
-    peso_bruto         DECIMAL(10,3) NOT NULL DEFAULT 0 CHECK (peso_bruto >= 0),         -- kg
-    peso_liquido       DECIMAL(10,3) NOT NULL DEFAULT 0 CHECK (peso_liquido >= 0),       -- kg
+    quantidade_minima  INT           NOT NULL DEFAULT 0 CHECK (quantidade_minima >= 0),
+    peso_bruto         DECIMAL(10,3) NOT NULL DEFAULT 0 CHECK (peso_bruto >= 0),
+    peso_liquido       DECIMAL(10,3) NOT NULL DEFAULT 0 CHECK (peso_liquido >= 0),
     ativo              BOOLEAN       NOT NULL DEFAULT TRUE,
     criado_em          TIMESTAMP     NOT NULL DEFAULT NOW(),
     atualizado_em      TIMESTAMP,
@@ -304,10 +296,10 @@ CREATE TABLE transportadoras (
     tipo_pessoa   VARCHAR(8)   NOT NULL DEFAULT 'JURIDICA' CHECK (tipo_pessoa IN ('FISICA', 'JURIDICA')),
     nome          VARCHAR(150) NOT NULL,
     nome_fantasia VARCHAR(150),
-    cpf_cnpj      VARCHAR(18) UNIQUE,            -- gravado formatado
-    rg            VARCHAR(20),                   -- pessoa física
-    inscricao_estadual  VARCHAR(20),             -- pessoa jurídica
-    insc_est_subst_trib VARCHAR(20),             -- inscrição estadual do substituto tributário
+    cpf_cnpj      VARCHAR(18) UNIQUE,
+    rg            VARCHAR(20),
+    inscricao_estadual  VARCHAR(20),
+    insc_est_subst_trib VARCHAR(20),
     fone          VARCHAR(15),
     email         VARCHAR(150),
     site          VARCHAR(150),
@@ -324,7 +316,6 @@ CREATE TABLE transportadoras (
 
 -- ============================================================
 -- Pedido de Compra e Nota de Entrada
--- Ambos usam CHAVE COMPOSTA (numero, serie, modelo, fornecedor): não existe ID artificial.
 -- ============================================================
 
 CREATE TABLE pedidos_compra (
@@ -334,11 +325,10 @@ CREATE TABLE pedidos_compra (
     fornecedor_id BIGINT       NOT NULL REFERENCES fornecedores(id),
     data_pedido   DATE         NOT NULL,
     observacoes   VARCHAR(500),
-    condicao_pagamento_id BIGINT REFERENCES condicoes_pagamento(id),   -- vem do fornecedor, pode ser trocada
+    condicao_pagamento_id BIGINT REFERENCES condicoes_pagamento(id),
     valor_frete     DECIMAL(12,2) NOT NULL DEFAULT 0 CHECK (valor_frete >= 0),
     valor_seguro    DECIMAL(12,2) NOT NULL DEFAULT 0 CHECK (valor_seguro >= 0),
     outras_despesas DECIMAL(12,2) NOT NULL DEFAULT 0 CHECK (outras_despesas >= 0),
-    -- ABERTA: nada recebido | PARCIAL: algo recebido | CONCLUIDA: tudo recebido
     situacao      VARCHAR(10)  NOT NULL DEFAULT 'ABERTA' CHECK (situacao IN ('ABERTA', 'PARCIAL', 'CONCLUIDA')),
     criado_em     TIMESTAMP    NOT NULL DEFAULT NOW(),
     atualizado_em TIMESTAMP,
@@ -351,7 +341,7 @@ CREATE TABLE pedidos_compra_itens (
     modelo              INTEGER       NOT NULL,
     fornecedor_id       BIGINT        NOT NULL,
     produto_id          BIGINT        NOT NULL REFERENCES produtos(id),
-    classificacao_conta_id BIGINT     REFERENCES classificacoes_conta(id),   -- obrigatória nos pedidos novos (a nota herda)
+    classificacao_conta_id BIGINT     REFERENCES classificacoes_conta(id),
     quantidade          DECIMAL(10,3) NOT NULL CHECK (quantidade > 0),
     valor_unitario      DECIMAL(10,2) NOT NULL CHECK (valor_unitario >= 0),
     desconto_percentual DECIMAL(5,2)  NOT NULL DEFAULT 0 CHECK (desconto_percentual BETWEEN 0 AND 100),
@@ -369,7 +359,7 @@ CREATE TABLE notas_entrada (
     fornecedor_id         BIGINT        NOT NULL REFERENCES fornecedores(id),
     data_emissao          DATE          NOT NULL,
     data_chegada          DATE,
-    tipo_frete            VARCHAR(3)    CHECK (tipo_frete IN ('CIF', 'FOB', 'OUT')),  -- OUT = outros
+    tipo_frete            VARCHAR(3)    CHECK (tipo_frete IN ('CIF', 'FOB', 'OUT')),
     valor_produtos        DECIMAL(12,2) NOT NULL DEFAULT 0,
     valor_frete           DECIMAL(12,2) NOT NULL DEFAULT 0 CHECK (valor_frete >= 0),
     valor_seguro          DECIMAL(12,2) NOT NULL DEFAULT 0 CHECK (valor_seguro >= 0),
@@ -377,16 +367,13 @@ CREATE TABLE notas_entrada (
     valor_desconto        DECIMAL(12,2) NOT NULL DEFAULT 0,
     valor_total           DECIMAL(12,2) NOT NULL DEFAULT 0,
     condicao_pagamento_id BIGINT        REFERENCES condicoes_pagamento(id),
-    forma_pagamento_id    BIGINT        REFERENCES formas_pagamento(id),   -- sugerida pela condição, pode ser trocada
+    forma_pagamento_id    BIGINT        REFERENCES formas_pagamento(id),
     transportadora_id     BIGINT        REFERENCES transportadoras(id),
     placa_veiculo         VARCHAR(10),
     observacoes           VARCHAR(500),
-    -- PENDENTE: pode editar, excluir e confirmar | CONFERIDA: efetivada (estoque e contas a pagar gerados)
-    -- CANCELADA: desfeita (estoque estornado, contas canceladas), sempre com motivo
     situacao              VARCHAR(10)   NOT NULL DEFAULT 'PENDENTE' CHECK (situacao IN ('PENDENTE', 'CONFERIDA', 'CANCELADA')),
     motivo_cancelamento   VARCHAR(300),
     cancelado_em          TIMESTAMP,
-    -- Pedido de Compra de origem (opcional): os três campos juntos, ou nenhum
     pedido_numero         INTEGER,
     pedido_serie          INTEGER,
     pedido_modelo         INTEGER,
@@ -400,7 +387,6 @@ CREATE TABLE notas_entrada (
     CONSTRAINT ck_nota_entrada_pedido CHECK (
         (pedido_numero IS NULL AND pedido_serie IS NULL AND pedido_modelo IS NULL)
         OR (pedido_numero IS NOT NULL AND pedido_serie IS NOT NULL AND pedido_modelo IS NOT NULL)),
-    -- inclui fornecedor_id: o pedido tem que ser do mesmo fornecedor da nota
     CONSTRAINT fk_nota_entrada_pedido FOREIGN KEY (pedido_numero, pedido_serie, pedido_modelo, fornecedor_id)
         REFERENCES pedidos_compra (numero, serie, modelo, fornecedor_id)
 );
@@ -420,7 +406,6 @@ CREATE TABLE notas_entrada_itens (
     rateio_frete           DECIMAL(12,2) NOT NULL DEFAULT 0,
     rateio_seguro          DECIMAL(12,2) NOT NULL DEFAULT 0,
     rateio_outras          DECIMAL(12,2) NOT NULL DEFAULT 0,
-    -- custo UNITÁRIO que alimenta o estoque: (valor_total - desconto + rateios) / quantidade
     custo_final            DECIMAL(12,4) NOT NULL DEFAULT 0,
     PRIMARY KEY (numero, serie, modelo, fornecedor_id, produto_id),
     FOREIGN KEY (numero, serie, modelo, fornecedor_id)
@@ -483,9 +468,7 @@ CREATE TABLE notas_fiscais_servico (
 -- ============================================================
 
 -- ============================================================
--- Nota de Saída (produtos) e Nota de Serviço: documentos com chave Modelo + Série + Número + Cliente
--- (texto, como no projeto de referência; a série tem no máximo 3 dígitos).
--- PENDENTE -> CONFERIDA (gera contas a receber; a de saída baixa o estoque) -> CANCELADA (com motivo)
+-- Nota de Saída e Nota de Serviço
 -- ============================================================
 CREATE TABLE notas_saida (
     modelo                VARCHAR(3)    NOT NULL CHECK (modelo ~ '^[0-9]{1,3}$'),
@@ -494,7 +477,7 @@ CREATE TABLE notas_saida (
     cliente_id            BIGINT        NOT NULL REFERENCES clientes(id),
     data_emissao          DATE          NOT NULL,
     data_saida            DATE,
-    tipo_frete            VARCHAR(3)    CHECK (tipo_frete IN ('CIF', 'FOB', 'OUT')),  -- OUT = outros
+    tipo_frete            VARCHAR(3)    CHECK (tipo_frete IN ('CIF', 'FOB', 'OUT')),
     valor_itens           DECIMAL(12,2) NOT NULL DEFAULT 0,
     valor_frete           DECIMAL(12,2) NOT NULL DEFAULT 0,
     valor_seguro          DECIMAL(12,2) NOT NULL DEFAULT 0,
@@ -518,12 +501,12 @@ CREATE TABLE notas_saida_itens (
     numero              VARCHAR(9)    NOT NULL,
     cliente_id          BIGINT        NOT NULL,
     produto_id          BIGINT        NOT NULL REFERENCES produtos(id),
-    descricao           VARCHAR(150)  NOT NULL,          -- nome do produto na emissão
+    descricao           VARCHAR(150)  NOT NULL,
     quantidade          INTEGER       NOT NULL CHECK (quantidade > 0),
     valor_unitario      DECIMAL(12,2) NOT NULL CHECK (valor_unitario >= 0),
     desconto_percentual DECIMAL(5,2)  NOT NULL DEFAULT 0,
-    desconto_unitario   DECIMAL(12,2) NOT NULL DEFAULT 0, -- o desconto sai do valor unitário
-    desconto_valor      DECIMAL(12,2) NOT NULL DEFAULT 0, -- desconto unitário x quantidade
+    desconto_unitario   DECIMAL(12,2) NOT NULL DEFAULT 0,
+    desconto_valor      DECIMAL(12,2) NOT NULL DEFAULT 0,
     valor_total         DECIMAL(12,2) NOT NULL,
     PRIMARY KEY (modelo, serie, numero, cliente_id, produto_id),
     FOREIGN KEY (modelo, serie, numero, cliente_id) REFERENCES notas_saida (modelo, serie, numero, cliente_id) ON DELETE CASCADE
@@ -554,7 +537,7 @@ CREATE TABLE notas_servico_itens (
     numero              VARCHAR(9)    NOT NULL,
     cliente_id          BIGINT        NOT NULL,
     servico_id          BIGINT        NOT NULL REFERENCES servicos(id),
-    descricao           VARCHAR(150)  NOT NULL,          -- nome do serviço na emissão
+    descricao           VARCHAR(150)  NOT NULL,
     quantidade          INTEGER       NOT NULL CHECK (quantidade > 0),
     valor_unitario      DECIMAL(12,2) NOT NULL CHECK (valor_unitario >= 0),
     desconto_percentual DECIMAL(5,2)  NOT NULL DEFAULT 0,
@@ -568,14 +551,12 @@ CREATE TABLE notas_servico_itens (
 CREATE TABLE contas_pagar (
     id                     BIGSERIAL     PRIMARY KEY,
     descricao              VARCHAR(200),
-    valor                  DECIMAL(12,2) NOT NULL CHECK (valor > 0),   -- 12,2 como o total da nota de entrada
+    valor                  DECIMAL(12,2) NOT NULL CHECK (valor > 0),
     data_vencimento        DATE          NOT NULL,
     data_pagamento         DATE,
-    -- termos da condição de pagamento, copiados no lançamento
     percentual_desconto    DECIMAL(5,2)  NOT NULL DEFAULT 0,
     percentual_multa       DECIMAL(5,2)  NOT NULL DEFAULT 0,
     percentual_juro        DECIMAL(5,2)  NOT NULL DEFAULT 0,
-    -- resultado da baixa: desconto se pago até o vencimento; multa + juro/mês pro rata se pago depois
     valor_desconto         DECIMAL(12,2) NOT NULL DEFAULT 0,
     valor_multa            DECIMAL(12,2) NOT NULL DEFAULT 0,
     valor_juro             DECIMAL(12,2) NOT NULL DEFAULT 0,
@@ -587,12 +568,10 @@ CREATE TABLE contas_pagar (
     fornecedor_id          BIGINT REFERENCES fornecedores(id),
     parcela_id             BIGINT REFERENCES parcelas(id),
     forma_pagamento_id     BIGINT REFERENCES formas_pagamento(id),
-    -- Nota de Entrada que originou a conta (chave composta; nulos = conta lançada manualmente)
     nota_numero            INTEGER,
     nota_serie             INTEGER,
     nota_modelo            INTEGER,
     nota_fornecedor_id     BIGINT,
-    -- Conta a Pagar Avulsa: documento do fornecedor sem nota (Modelo + Série + Número + Fornecedor), uma conta por parcela
     avulsa_modelo          VARCHAR(3),
     avulsa_serie           VARCHAR(3),
     avulsa_numero          VARCHAR(9),
@@ -618,11 +597,9 @@ CREATE TABLE contas_receber (
     valor                DECIMAL(10,2) NOT NULL,
     data_vencimento      DATE          NOT NULL,
     data_recebimento     DATE,
-    -- termos da condição de pagamento, copiados no lançamento
     percentual_desconto  DECIMAL(5,2)  NOT NULL DEFAULT 0,
     percentual_multa     DECIMAL(5,2)  NOT NULL DEFAULT 0,
     percentual_juro      DECIMAL(5,2)  NOT NULL DEFAULT 0,
-    -- resultado da baixa: desconto se recebido até o vencimento; multa + juro/mês pro rata se depois
     valor_desconto       DECIMAL(10,2) NOT NULL DEFAULT 0,
     valor_multa          DECIMAL(10,2) NOT NULL DEFAULT 0,
     valor_juro           DECIMAL(10,2) NOT NULL DEFAULT 0,
@@ -633,9 +610,7 @@ CREATE TABLE contas_receber (
     atualizado_em        TIMESTAMP,
     cliente_id           BIGINT REFERENCES clientes(id),
     parcela_id           BIGINT REFERENCES parcelas(id),
-    -- PRODUTO (Nota de Saída) ou SERVICO (Nota de Serviço)
     tipo_nota            VARCHAR(10)   CHECK (tipo_nota IN ('PRODUTO', 'SERVICO')),
-    -- nota que gerou a conta (chave Modelo + Série + Número + Cliente; nulos nas lançadas à mão)
     nota_modelo          VARCHAR(3),
     nota_serie           VARCHAR(3),
     nota_numero          VARCHAR(9),
@@ -652,27 +627,26 @@ CREATE INDEX idx_contas_receber_nota ON contas_receber (tipo_nota, nota_cliente_
 -- Estoque
 -- ============================================================
 
--- Histórico (ledger) de entradas e saídas. A entrada só é registrada na CONFIRMAÇÃO da Nota de Entrada.
 CREATE TABLE movimentacoes_estoque (
     id               BIGSERIAL     PRIMARY KEY,
     produto_id       BIGINT        NOT NULL REFERENCES produtos(id),
     tipo             VARCHAR(10)   NOT NULL CHECK (tipo IN ('ENTRADA', 'SAIDA')),
     quantidade       DECIMAL(10,3) NOT NULL,
     saldo_anterior   INTEGER,
-    saldo_resultante INTEGER       NOT NULL,   -- saldo posterior ao movimento
+    saldo_resultante INTEGER       NOT NULL,
     custo_unitario   DECIMAL(12,4),
     custo_medio_anterior  DECIMAL(12,4),
     custo_medio_posterior DECIMAL(12,4),
-    origem_tipo      VARCHAR(20),              -- NOTA_ENTRADA, VENDA, CANCELAMENTO_NOTA
+    origem_tipo      VARCHAR(20),
     origem_id        BIGINT,
-    documento        VARCHAR(120),             -- ex.: "Entrada da Nota 12345/1 - Fornecedor 10"
+    documento        VARCHAR(120),
     criado_em        TIMESTAMP     NOT NULL DEFAULT NOW()
 );
 
 CREATE INDEX idx_movimentacoes_estoque_produto ON movimentacoes_estoque (produto_id);
 
 -- ============================================================
--- Log de ações (CRIOU, EDITOU, CONFIRMOU, EXCLUIU)
+-- Log de ações
 -- ============================================================
 
 CREATE TABLE logs_sistema (

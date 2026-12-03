@@ -12,15 +12,12 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
-// Campos comuns da Nota de Saída e da Nota de Serviço (fluxo PENDENTE -> CONFERIDA -> CANCELADA)
 @MappedSuperclass
 @Data
 public abstract class DocumentoSaida {
-
     @EmbeddedId
     private DocumentoSaidaId id;
 
-    // Somente leitura: a coluna cliente_id já faz parte da chave
     @ManyToOne
     @JoinColumn(name = "cliente_id", insertable = false, updatable = false)
     private Cliente cliente;
@@ -28,7 +25,6 @@ public abstract class DocumentoSaida {
     @Column(name = "data_emissao", nullable = false)
     private LocalDate dataEmissao;
 
-    // soma de quantidade x valor unitário (antes do desconto)
     @Column(name = "valor_itens", nullable = false, precision = 12, scale = 2)
     private BigDecimal valorItens = BigDecimal.ZERO;
 

@@ -18,23 +18,13 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/**
- * Cadastros no padrão do projeto de referência (30/10/2026): pessoa física/jurídica, campos completos de
- * fornecedor/transportadora/cliente, funções do funcionário, DDI, DDD, alíquotas do NCM e pesos do produto.
- *
- * Roda contra o banco DESCARTÁVEL salao_scratch (veja NotaEntradaFluxoTest):
- *   ./mvnw test -Dtest=CadastrosPadraoTest -Dsalao.integracao=true
- */
 @EnabledIfSystemProperty(named = "salao.integracao", matches = "true")
 @SpringBootTest(properties = {
         "spring.datasource.url=jdbc:postgresql://localhost:5432/salao_scratch",
-        "spring.flyway.enabled=false",
         "spring.jpa.show-sql=false"
 })
 @AutoConfigureMockMvc
 class CadastrosPadraoTest {
-
-    // documentos válidos (dígitos verificadores corretos)
     private static final String CNPJ = "11222333000181";
     private static final String CPF = "52998224725";
 
@@ -63,7 +53,6 @@ class CadastrosPadraoTest {
 
     @Test
     void fornecedorGravaTodosOsCamposEConfereDocumentoPeloTipo() throws Exception {
-        // jurídica: CNPJ + Inscrição Estadual; o RG enviado é descartado
         enviarPost("/api/fornecedores", """
                 {"tipoPessoa":"JURIDICA","fornecedor":"Distribuidora Beleza Ltda","nomeFantasia":"DB Cosméticos",
                  "cpfCnpj":"%s","rg":"123456","inscricaoEstadual":"9012345678","inscEstSubstTrib":"5544",
@@ -86,7 +75,6 @@ class CadastrosPadraoTest {
                 .andExpect(jsonPath("$.site").value("www.db.com.br"))
                 .andExpect(jsonPath("$.observacao").value("Entrega às terças"));
 
-        // física com CNPJ não passa; com CPF passa e guarda o RG (e não a inscrição estadual)
         String fisica = """
                 {"tipoPessoa":"FISICA","fornecedor":"João Revendedor","cpfCnpj":"%s","rg":"7654321",
                  "inscricaoEstadual":"999","cep":"85851-000"}""";
@@ -107,7 +95,7 @@ class CadastrosPadraoTest {
                  "email":"frete@rapido.com","site":"rapido.com","numero":"50","complemento":"Galpão 3","cidadeId":%d}"""
                 .formatted(CNPJ, cidade))
                 .andExpect(status().is2xxSuccessful())
-                .andExpect(jsonPath("$.tipoPessoa").value("JURIDICA")) // sem tipo = jurídica
+                .andExpect(jsonPath("$.tipoPessoa").value("JURIDICA"))
                 .andExpect(jsonPath("$.nomeFantasia").value("Rápido"))
                 .andExpect(jsonPath("$.inscricaoEstadual").value("1234"))
                 .andExpect(jsonPath("$.email").value("frete@rapido.com"))
@@ -137,7 +125,6 @@ class CadastrosPadraoTest {
                 .andExpect(jsonPath("$.limiteCredito").value(500.0))
                 .andExpect(jsonPath("$.condicaoPagamento.id").value((int) condicao));
 
-        // o mesmo CNPJ não pode ser usado por outro cliente
         enviarPost("/api/clientes", base.formatted(CNPJ, cidade, ",\"condicaoPagamentoId\":" + condicao))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.mensagem").value("CPF/CNPJ já cadastrado"));
@@ -164,8 +151,8 @@ class CadastrosPadraoTest {
                 .andExpect(jsonPath("$.cpfCnpj").value("529.982.247-25"))
                 .andExpect(jsonPath("$.rg").value("998877"))
                 .andExpect(jsonPath("$.funcao.funcao").value("Cabeleireira"))
-                .andExpect(jsonPath("$.salario").value(2500.0))     // sem salário informado: salário base da função
-                .andExpect(jsonPath("$.cidade.id").value((int) cidade)); // a cidade antes não era gravada
+                .andExpect(jsonPath("$.salario").value(2500.0))
+                .andExpect(jsonPath("$.cidade.id").value((int) cidade));
 
         enviarDelete("/api/funcoes/" + funcao)
                 .andExpect(status().isBadRequest())
@@ -207,7 +194,7 @@ class CadastrosPadraoTest {
     @Test
     void cadastrosFicamNosRegistros() throws Exception {
         long nova = idDe(enviarPost("/api/marcas", "{\"marca\":\"Wella\"}").andExpect(status().is2xxSuccessful()));
-        enviarPost("/api/marcas", "{\"marca\":\"\"}").andExpect(status().isBadRequest()); // erro não vira registro
+        enviarPost("/api/marcas", "{\"marca\":\"\"}").andExpect(status().isBadRequest());
         enviarDelete("/api/marcas/" + nova).andExpect(status().is2xxSuccessful());
 
         mvc.perform(get("/api/logs"))
@@ -218,8 +205,6 @@ class CadastrosPadraoTest {
                 .andExpect(jsonPath("$[1].acao").value("CRIOU"))
                 .andExpect(jsonPath("$[1].descricao").value("Criou Marcas: Wella (#" + nova + ")"));
     }
-
-    // ------------------------------------------------------------------ auxiliares
 
     private ResultActions enviarPost(String url, String json) throws Exception {
         return mvc.perform(post(url).contentType(MediaType.APPLICATION_JSON).content(json));

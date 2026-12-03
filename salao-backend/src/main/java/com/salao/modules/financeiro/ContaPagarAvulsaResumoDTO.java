@@ -4,7 +4,6 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
-// Uma linha da lista de Contas a Pagar Avulsa: o documento com as parcelas dele
 public record ContaPagarAvulsaResumoDTO(
         Long fornecedorId,
         String fornecedorNome,
@@ -15,7 +14,7 @@ public record ContaPagarAvulsaResumoDTO(
         BigDecimal valorTotal,
         int totalParcelas,
         long parcelasPagas,
-        String situacao,           // ABERTA, PAGA (todas pagas) ou CANCELADA
+        String situacao,
         String observacoes,
         List<ContasPagarResponseDTO> parcelas
 ) {}

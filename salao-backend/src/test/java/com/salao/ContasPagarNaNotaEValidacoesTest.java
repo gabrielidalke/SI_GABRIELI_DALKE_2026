@@ -24,20 +24,13 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/**
- * Contas a Pagar dentro da Nota de Entrada, regras do financeiro e validações de Fornecedor, Transportadora e Nota.
- * Mesmo esquema do NotaEntradaFluxoTest: banco DESCARTÁVEL (salao_scratch) e a propriedade -Dsalao.integracao=true.
- *   ./mvnw test -Dtest=ContasPagarNaNotaEValidacoesTest -Dsalao.integracao=true
- */
 @EnabledIfSystemProperty(named = "salao.integracao", matches = "true")
 @SpringBootTest(properties = {
         "spring.datasource.url=jdbc:postgresql://localhost:5432/salao_scratch",
-        "spring.flyway.enabled=false",
         "spring.jpa.show-sql=false"
 })
 @AutoConfigureMockMvc
 class ContasPagarNaNotaEValidacoesTest {
-
     private static final String CPF_VALIDO = "529.982.247-25";
     private static final String CNPJ_VALIDO = "11.222.333/0001-81";
 
@@ -73,8 +66,6 @@ class ContasPagarNaNotaEValidacoesTest {
         classMercadoria = id("select id from classificacoes_conta order by id limit 1");
     }
 
-    // ------------------------------------------------------------------ contas a pagar dentro da nota
-
     @Test
     void notaPendenteNaoTemContasEConferidaListaAsContasGeradas() throws Exception {
         enviarPost("/api/notas-entrada", nota(1001, fornA, hoje.minusDays(2), ",\"condicaoPagamentoId\":" + condicao3060,
@@ -91,7 +82,6 @@ class ContasPagarNaNotaEValidacoesTest {
                 .andExpect(jsonPath("$.contasPagar[0].nota.numero").value(1001))
                 .andExpect(jsonPath("$.contasPagar[0].fornecedor.id").value((int) fornA));
 
-        // o GET da nota traz as mesmas contas; pagar uma delas aparece na nota
         long primeira = id("select id from contas_pagar order by data_vencimento limit 1");
         enviarPost("/api/contas-pagar/" + primeira + "/pagar", "{}").andExpect(status().isOk())
                 .andExpect(jsonPath("$.situacao").value("PAGA"));
@@ -99,7 +89,6 @@ class ContasPagarNaNotaEValidacoesTest {
                 .andExpect(jsonPath("$.contasPagar[0].situacao").value("PAGA"))
                 .andExpect(jsonPath("$.contasPagar[1].situacao").value("ABERTA"));
 
-        // a soma das contas é o total da nota
         assertThat(jdbc.queryForObject("select sum(valor) from contas_pagar", java.math.BigDecimal.class))
                 .isEqualByComparingTo("200.00");
     }
@@ -121,7 +110,6 @@ class ContasPagarNaNotaEValidacoesTest {
                 .andExpect(jsonPath("$.mensagem").value(containsString("não podem ser excluídas")));
         assertThat(count("contas_pagar")).isEqualTo(1);
 
-        // cancelada não paga
         enviarPost("/api/contas-pagar/" + conta + "/pagar", "{}")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.mensagem").value("Não é possível pagar uma conta cancelada"));
@@ -139,7 +127,6 @@ class ContasPagarNaNotaEValidacoesTest {
                 .andExpect(status().isOk()).andExpect(jsonPath("$.valor").value(190.0));
         enviarGet("/api/contas-pagar/" + conta).andExpect(status().isOk());
 
-        // pagar com data futura, pagar duas vezes
         enviarPost("/api/contas-pagar/" + conta + "/pagar", "{\"data\":\"" + hoje.plusDays(1) + "\"}")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.mensagem").value("Data de pagamento não pode ser futura"));
@@ -151,7 +138,6 @@ class ContasPagarNaNotaEValidacoesTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.mensagem").value("Não é possível cancelar uma conta já paga"));
 
-        // manual cancelada pode ser excluída
         enviarPost("/api/contas-pagar", conta("Outra", "10", hoje, fornA)).andExpect(status().isCreated());
         long outra = id("select id from contas_pagar where descricao = 'Outra'");
         enviarDelete("/api/contas-pagar/" + outra).andExpect(status().isBadRequest())
@@ -192,18 +178,13 @@ class ContasPagarNaNotaEValidacoesTest {
         assertThat(count("contas_pagar")).isZero();
     }
 
-    // ------------------------------------------------------------------ validações da nota
-
     @Test
     void notaValidaQuantidadeInteiraFreteCondicaoLimitesETamanhos() throws Exception {
-        // estoque é inteiro: quantidade fracionada é recusada (em vez de arredondar e "perder" produto)
         enviarPost("/api/notas-entrada", nota(1, fornA, hoje, "", item(shampoo, "2.5", "10", "0")))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.mensagem").value(containsString("quantidade deve ser um número inteiro")));
-        // 3 casas decimais zeradas (2.000) é inteiro
         enviarPost("/api/notas-entrada", nota(2, fornA, hoje, "", item(shampoo, "2.000", "10", "0"))).andExpect(status().isCreated());
 
-        // tipo de frete saiu da tela: nota com frete e sem tipo de frete é aceita
         enviarPost("/api/notas-entrada", nota(3, fornA, hoje, ",\"valorFrete\":15", item(shampoo, "1", "10", "0")))
                 .andExpect(status().isCreated());
 
@@ -215,7 +196,6 @@ class ContasPagarNaNotaEValidacoesTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.mensagem").value("Data de emissão inválida (anterior a 2000)."));
 
-        // limites da chave
         enviarPost("/api/notas-entrada", nota(1_000_000_000L, fornA, hoje, "", item(shampoo, "1", "10", "0")))
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.mensagem").value(containsString("Número deve ter no máximo 9 dígitos")));
         enviarPost("/api/notas-entrada", notaComChave(100, 1, 7, fornA, hoje, item(shampoo, "1", "10", "0")))
@@ -225,7 +205,6 @@ class ContasPagarNaNotaEValidacoesTest {
         enviarPost("/api/notas-entrada", notaComChave(55, 0, 7, fornA, hoje, item(shampoo, "1", "10", "0")))
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.mensagem").value(containsString("Série deve ser maior que zero")));
 
-        // valores que não cabem no banco viram erro claro (e não um 500)
         enviarPost("/api/notas-entrada", nota(8, fornA, hoje, "", item(shampoo, "9999999", "9999999.99", "0")))
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.mensagem").value(containsString("grande demais")));
         enviarPost("/api/notas-entrada", nota(9, fornA, hoje, ",\"tipoFrete\":\"FOB\",\"valorFrete\":99999999999", item(shampoo, "1", "10", "0")))
@@ -233,12 +212,11 @@ class ContasPagarNaNotaEValidacoesTest {
         enviarPost("/api/notas-entrada", nota(10, fornA, hoje, ",\"observacoes\":\"" + "x".repeat(501) + "\"", item(shampoo, "1", "10", "0")))
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.mensagem").value(containsString("no máximo 500")));
 
-        // até 200 produtos: com 201 itens o Bean Validation barra antes de qualquer consulta
         String muitos = IntStream.range(0, 201).mapToObj(i -> item(shampoo, "1", "1", "0")).collect(Collectors.joining(","));
         enviarPost("/api/notas-entrada", nota(11, fornA, hoje, "", muitos))
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.mensagem").value(containsString("no máximo 200 produtos")));
 
-        assertThat(count("notas_entrada")).isEqualTo(2);   // só as duas válidas (números 2 e 4)
+        assertThat(count("notas_entrada")).isEqualTo(2);
     }
 
     @Test
@@ -253,28 +231,22 @@ class ContasPagarNaNotaEValidacoesTest {
                 .andExpect(status().isBadRequest());
     }
 
-    // ------------------------------------------------------------------ fornecedor
-
     @Test
     void fornecedorGravaDocumentoFormatadoEBarraDuplicidadeMesmoSemMascara() throws Exception {
         enviarPost("/api/fornecedores", fornecedorJson("Beleza Cia", CNPJ_VALIDO, "01310-100", "(11) 91234-5678"))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.cpfCnpj").value(CNPJ_VALIDO));
 
-        // o mesmo CNPJ sem máscara é o mesmo documento
         enviarPost("/api/fornecedores", fornecedorJson("Outro Nome", "11222333000181", "01310-100", null))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.mensagem").value("Já existe um fornecedor cadastrado com este CPF/CNPJ."));
 
-        // CPF sem máscara é gravado formatado
         enviarPost("/api/fornecedores", fornecedorJson("Autônoma Maria", "52998224725", "01310100", null))
                 .andExpect(status().isCreated()).andExpect(jsonPath("$.cpfCnpj").value(CPF_VALIDO));
 
-        // editar sem mudar o documento não conflita com ele mesmo
         long id = id("select id from fornecedores where fornecedor = 'Beleza Cia'");
         enviarPut("/api/fornecedores/" + id, fornecedorJson("Beleza Cia Ltda", CNPJ_VALIDO, "01310-100", "(11) 91234-5678"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.fornecedor").value("Beleza Cia Ltda"));
-        // mas não pode virar o documento de outro
         enviarPut("/api/fornecedores/" + id, fornecedorJson("Beleza Cia Ltda", CPF_VALIDO, "01310-100", null))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.mensagem").value("Já existe um fornecedor cadastrado com este CPF/CNPJ."));
@@ -307,7 +279,6 @@ class ContasPagarNaNotaEValidacoesTest {
         enviarPost("/api/fornecedores", "{\"fornecedor\":\"Cond X\",\"cep\":\"01310-100\",\"condicaoPagamentoId\":987654}")
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.mensagem").value("Condição de pagamento não encontrada"));
 
-        // texto em branco vira nulo, espaços das pontas são cortados
         enviarPost("/api/fornecedores", "{\"fornecedor\":\"  Espaçado  \",\"cep\":\"01310-100\",\"bairro\":\"   \",\"inscricaoEstadual\":\"ISENTO\"}")
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.fornecedor").value("Espaçado"))
@@ -325,8 +296,6 @@ class ContasPagarNaNotaEValidacoesTest {
         enviarDelete("/api/fornecedores/" + fornInativo).andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.mensagem").value("Fornecedor não encontrado"));
     }
-
-    // ------------------------------------------------------------------ transportadora
 
     @Test
     void transportadoraValidaDocumentoDuplicidadeETamanhos() throws Exception {
@@ -358,8 +327,6 @@ class ContasPagarNaNotaEValidacoesTest {
         enviarPost("/api/notas-entrada", nota(2, fornA, hoje, ",\"transportadoraId\":" + t, item(shampoo, "1", "10", "0")))
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.mensagem").value("Transportadora inativa."));
     }
-
-    // ------------------------------------------------------------------ auxiliares
 
     private ResultActions enviarPost(String url, String json) throws Exception {
         return mvc.perform(post(url).contentType(MediaType.APPLICATION_JSON).content(json));

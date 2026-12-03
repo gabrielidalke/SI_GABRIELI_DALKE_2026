@@ -7,13 +7,11 @@ import lombok.EqualsAndHashCode;
 import java.util.ArrayList;
 import java.util.List;
 
-// Nota de Serviço: ao ser conferida, gera as contas a receber (tipo SERVICO); não mexe no estoque
 @Entity
 @Table(name = "notas_servico")
 @Data
 @EqualsAndHashCode(callSuper = true)
 public class NotaServico extends DocumentoSaida {
-
     @ElementCollection
     @CollectionTable(name = "notas_servico_itens", joinColumns = {
             @JoinColumn(name = "modelo", referencedColumnName = "modelo"),

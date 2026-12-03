@@ -4,7 +4,6 @@ import { calcularItem, itemVazio, validarItem, type ItemLocal } from './itensCom
 
 export type ItemSemChave = Omit<ItemLocal, '_key'>;
 
-// Estado da lista de produtos + painel "Adicionar Produto" (mesmo comportamento no Pedido e na Nota)
 export function useItensCompra(produtos: Produto[]) {
   const keyRef = useRef(0);
   const nextKey = () => ++keyRef.current;
@@ -18,7 +17,6 @@ export function useItensCompra(produtos: Produto[]) {
 
   const limparPainel = () => { setNovoItem(itemVazio(nextKey())); setEditingKey(null); setErroItem(''); };
 
-  // substitui a lista inteira (ao abrir um documento salvo ou ao puxar os itens de um pedido)
   const carregar = (lista: ItemSemChave[]) => {
     setItens(lista.map(i => ({ ...i, _key: nextKey() })));
     limparPainel();
@@ -30,7 +28,6 @@ export function useItensCompra(produtos: Produto[]) {
     const produto = produtoDe(produtoId);
     setErroItem('');
     setNovoItem(prev => {
-      // o valor sugerido (preço de custo) acompanha o produto; um valor digitado pela pessoa é respeitado
       const anterior = produtoDe(prev.produtoId);
       const sugerido = prev.valorUnitario === '' || (anterior != null && String(anterior.precoCusto ?? 0) === prev.valorUnitario);
       return {

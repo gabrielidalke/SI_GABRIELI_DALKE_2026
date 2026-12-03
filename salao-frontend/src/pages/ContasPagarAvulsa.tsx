@@ -152,12 +152,10 @@ export default function ContasPagarAvulsa() {
   );
 }
 
-// ------------------------------------------------------------------ formulário
-
 interface LinhaParcela { dataVencimento: string; valor: string; formaPagamentoId: number | '' }
 
 function FormularioAvulsa({ onSalvo, onCancelar }: { onSalvo: () => void; onCancelar: () => void }) {
-  const { sair, monitorar } = useAlteracoesPendentes(); // "Descartar alterações?" ao sair com algo alterado
+  const { sair, monitorar } = useAlteracoesPendentes();
   const hoje = hojeISO();
   const [chave, setChave] = useState({ modelo: '', serie: '', numero: '' });
   const [fornecedor, setFornecedor] = useState<{ id: number; nome: string } | null>(null);
@@ -173,7 +171,6 @@ function FormularioAvulsa({ onSalvo, onCancelar }: { onSalvo: () => void; onCanc
   const [erro, setErro] = useState('');
   const [aviso, setAviso] = useState('');
 
-  // mudar o que define as parcelas descarta as parcelas já geradas
   const mudouBase = () => {
     setErro('');
     if (parcelas) { setParcelas(null); setAviso('Os dados da conta mudaram: clique em "Gerar Parcelas" de novo.'); }

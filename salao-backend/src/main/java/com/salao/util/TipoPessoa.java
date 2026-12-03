@@ -1,18 +1,11 @@
 package com.salao.util;
 
-/**
- * Pessoa física ou jurídica: regra comum de Cliente, Funcionário, Fornecedor e Transportadora
- * (igual ao projeto de referência). Física usa CPF e RG; jurídica usa CNPJ e Inscrição Estadual.
- */
 public final class TipoPessoa {
-
     public static final String FISICA = "FISICA";
     public static final String JURIDICA = "JURIDICA";
 
     private TipoPessoa() {}
 
-    // Aceita FISICA/JURIDICA (e F/J, PF/PJ). Sem tipo, deduz pelo documento (11 dígitos = CPF, 14 = CNPJ);
-    // sem tipo e sem documento, vale o padrão do cadastro
     public static String normalizar(String tipo, String padrao, String cpfCnpj) {
         if (tipo == null || tipo.isBlank()) {
             String digitos = cpfCnpj == null ? "" : cpfCnpj.replaceAll("\\D", "");
@@ -26,7 +19,6 @@ public final class TipoPessoa {
         throw new RuntimeException("Tipo de pessoa inválido (use Física ou Jurídica).");
     }
 
-    // Confere se o documento combina com o tipo (CPF para física, CNPJ para jurídica) e devolve formatado
     public static String documento(String tipo, String cpfCnpj) {
         if (cpfCnpj == null || cpfCnpj.isBlank()) return null;
         String digitos = cpfCnpj.replaceAll("\\D", "");
@@ -44,7 +36,6 @@ public final class TipoPessoa {
         return CpfCnpjValidator.formatar(cpfCnpj);
     }
 
-    // RG só para física; Inscrição Estadual (e IE Substituto Tributário) só para jurídica
     public static String soSeFisica(String tipo, String valor) {
         return FISICA.equals(tipo) ? vazioParaNulo(valor) : null;
     }

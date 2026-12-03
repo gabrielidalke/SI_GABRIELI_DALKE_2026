@@ -54,8 +54,8 @@ const EMPTY: TransportadoraRequest = {
 };
 
 interface Props {
-  embutido?: boolean;                        // aberto dentro de outra tela (ex.: Nota de Saída)
-  onSalvo?: (t: Transportadora) => void;     // devolve a transportadora criada para já ficar selecionada
+  embutido?: boolean;
+  onSalvo?: (t: Transportadora) => void;
   onCancelar?: () => void;
 }
 
@@ -63,7 +63,7 @@ export default function TransportadoraForm({ embutido = false, onSalvo, onCancel
   const { id: idRota } = useParams();
   const id = embutido ? undefined : idRota;
   const navigate = useNavigate();
-  const { sair, monitorar } = useAlteracoesPendentes(); // "Descartar alterações?" ao sair com algo alterado
+  const { sair, monitorar } = useAlteracoesPendentes();
   const [form, setForm] = useState<TransportadoraRequest>(EMPTY);
   const [erro, setErro] = useState('');
   const topoRef = useRef<HTMLDivElement>(null);

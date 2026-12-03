@@ -19,21 +19,13 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/**
- * Conta a Pagar Avulsa (06/11/2026): documento do fornecedor sem nota, lançado nas parcelas da condição.
- *
- * Roda contra o banco DESCARTÁVEL salao_scratch (veja NotaEntradaFluxoTest):
- *   ./mvnw test -Dtest=ContaPagarAvulsaTest -Dsalao.integracao=true
- */
 @EnabledIfSystemProperty(named = "salao.integracao", matches = "true")
 @SpringBootTest(properties = {
         "spring.datasource.url=jdbc:postgresql://localhost:5432/salao_scratch",
-        "spring.flyway.enabled=false",
         "spring.jpa.show-sql=false"
 })
 @AutoConfigureMockMvc
 class ContaPagarAvulsaTest {
-
     @Autowired MockMvc mvc;
     @Autowired JdbcTemplate jdbc;
 
@@ -59,7 +51,7 @@ class ContaPagarAvulsaTest {
     void criaUmaContaPorParcelaECancelaODocumentoInteiro() throws Exception {
         avulsa("1", "001", "4521", "300.00", parcelas("150.00", "150.00"))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.serie").value("1"))           // "001" e "1" são a mesma série
+                .andExpect(jsonPath("$.serie").value("1"))
                 .andExpect(jsonPath("$.totalParcelas").value(2))
                 .andExpect(jsonPath("$.valorTotal").value(300.0))
                 .andExpect(jsonPath("$.situacao").value("ABERTA"))
@@ -69,12 +61,10 @@ class ContaPagarAvulsaTest {
                 .andExpect(jsonPath("$.parcelas[1].avulsa.numeroParcela").value(2));
         assertEquals(2, jdbc.queryForObject("select count(*) from contas_pagar where avulsa_numero = '4521'", Integer.class));
 
-        // mesmo documento do mesmo fornecedor não entra de novo
         avulsa("1", "1", "4521", "300.00", parcelas("150.00", "150.00"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.mensagem").value("Já existe uma conta avulsa com este Modelo / Série / Número para este fornecedor."));
 
-        // parcela de avulsa não é cancelada sozinha na tela de Contas a Pagar
         long parcela1 = id("select id from contas_pagar where avulsa_numero = '4521' and numero_parcela = 1");
         mvc.perform(post("/api/contas-pagar/" + parcela1 + "/cancelar"))
                 .andExpect(status().isBadRequest())
@@ -119,8 +109,6 @@ class ContaPagarAvulsaTest {
                 .andExpect(jsonPath("$.mensagem").value("Clique em \"Gerar Parcelas\" antes de salvar."));
         assertEquals(0, jdbc.queryForObject("select count(*) from contas_pagar", Integer.class));
     }
-
-    // ------------------------------------------------------------------ auxiliares
 
     private String parcelas(String v1, String v2) {
         return """

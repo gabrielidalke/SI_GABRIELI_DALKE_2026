@@ -14,10 +14,8 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
-// Nota de Saída: produtos; ao conferir baixa o estoque, ao cancelar a conferida devolve
 @Service
 public class NotaSaidaService extends DocumentoSaidaService<NotaSaida> {
-
     private final NotaSaidaRepository notas;
     private final ProdutoRepository produtoRepository;
     private final TransportadoraRepository transportadoraRepository;

@@ -8,7 +8,7 @@ import { useAlteracoesPendentes } from '../../utils/alteracoesPendentes';
 export default function CategoriaForm() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { sair, monitorar } = useAlteracoesPendentes(); // "Descartar alterações?" ao sair com algo alterado
+  const { sair, monitorar } = useAlteracoesPendentes();
   const [form, setForm] = useState<Categoria>({ nome: '', ativo: true });
   const [erro, setErro] = useState('');
 

@@ -6,7 +6,6 @@ import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.LocalDateTime;
 
-// Histórico simples das ações importantes (CRIOU, EDITOU, CONFIRMOU, EXCLUIU)
 @Entity
 @Table(name = "logs_sistema")
 @Data
@@ -14,7 +13,6 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @Builder
 public class LogSistema {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

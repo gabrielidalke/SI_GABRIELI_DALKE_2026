@@ -40,7 +40,6 @@ public record ContasPagarResponseDTO(
         ParcelaInfo parcela = c.getParcela() != null
                 ? new ParcelaInfo(c.getParcela().getId(), c.getParcela().getDiasVencimento())
                 : null;
-        // Conta antiga sem forma gravada: usa a forma da parcela da condição
         var formaEntidade = c.getFormaPagamento() != null ? c.getFormaPagamento()
                 : c.getParcela() != null ? c.getParcela().getFormaPagamento() : null;
         FormaInfo forma = formaEntidade != null

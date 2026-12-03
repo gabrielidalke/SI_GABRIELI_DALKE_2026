@@ -45,7 +45,6 @@ const SectionHeader = ({ label }: { label: string }) => (
   </div>
 );
 
-// produto ou serviço que pode entrar na nota
 interface Opcao { id: number; nome: string; preco: number; estoque?: number }
 
 interface ItemTela {
@@ -54,7 +53,7 @@ interface ItemTela {
   descricao: string;
   quantidade: string;
   valorUnitario: string;
-  descontoModo: 'pct' | 'rs';    // desconto em % ou em R$ por unidade (sempre sobre o valor unitário)
+  descontoModo: 'pct' | 'rs';
   descontoInput: string;
 }
 
@@ -78,7 +77,7 @@ export default function NotaSaidaForm({ tipo }: { tipo: TipoNotaSaida }) {
   const navigate = useNavigate();
   const [busca] = useSearchParams();
   const topoRef = useRef<HTMLDivElement>(null);
-  const { sair, monitorar } = useAlteracoesPendentes(); // "Descartar alterações?" ao sair com algo alterado
+  const { sair, monitorar } = useAlteracoesPendentes();
   const api = notaSaidaService(tipo);
   const ehSaida = tipo === 'saida';
   const nomeNota = ehSaida ? 'Nota de Saída' : 'Nota de Serviço';
@@ -99,7 +98,6 @@ export default function NotaSaidaForm({ tipo }: { tipo: TipoNotaSaida }) {
   const [validando, setValidando] = useState(false);
   const [buscandoCliente, setBuscandoCliente] = useState(false);
   const [buscandoTransportadora, setBuscandoTransportadora] = useState(false);
-  // cadastro rápido sem sair da nota (como no projeto de referência)
   const [cadastrando, setCadastrando] = useState<'' | 'cliente' | 'transportadora'>('');
 
   const [form, setForm] = useState({
@@ -132,7 +130,7 @@ export default function NotaSaidaForm({ tipo }: { tipo: TipoNotaSaida }) {
 
   const cancelada = situacao === 'CANCELADA';
   const somenteLeitura = situacao === 'CONFERIDA' || cancelada || modoCancelamento;
-  const parcelasGeradas = parcelas != null && !somenteLeitura;   // nota travada até remover um item
+  const parcelasGeradas = parcelas != null && !somenteLeitura;
   const formLiberado = chaveValidada && !somenteLeitura && !parcelasGeradas;
 
   const mostrarErro = (msg: string) => { setErro(msg); topoRef.current?.scrollIntoView({ behavior: 'smooth' }); };
@@ -176,8 +174,6 @@ export default function NotaSaidaForm({ tipo }: { tipo: TipoNotaSaida }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params.modelo, params.serie, params.numero, params.clienteId]);
 
-  // ------------------------------------------------------------------ chave
-
   const validarChave = async (c = cliente) => {
     setErroChave('');
     if (!chave.modelo.trim() || !chave.serie.trim() || !chave.numero.trim()) { setErroChave('Informe número, série e modelo.'); return; }
@@ -202,7 +198,6 @@ export default function NotaSaidaForm({ tipo }: { tipo: TipoNotaSaida }) {
     const escolhido = { id: c.id!, nome: c.nome, cpfCnpj: c.cpfCnpj ?? '' };
     setCliente(escolhido);
     setErroChave('');
-    // a condição de pagamento do cliente é sugerida (a pessoa pode trocar)
     if (form.condicaoPagamentoId === '' && c.condicaoPagamento?.id) setForm(prev => ({ ...prev, condicaoPagamentoId: c.condicaoPagamento!.id }));
     if (chave.modelo && chave.serie && chave.numero) validarChave(escolhido);
   };
@@ -211,22 +206,17 @@ export default function NotaSaidaForm({ tipo }: { tipo: TipoNotaSaida }) {
     if (!cliente || cliente.cpfCnpj !== undefined) return;
     clienteService.buscar(cliente.id)
       .then(r => setCliente(prev => (prev && prev.id === r.data.id ? { ...prev, cpfCnpj: r.data.cpfCnpj ?? '' } : prev)))
-      .catch(() => { /* sem o documento a nota continua funcionando */ });
+      .catch(() => { });
   }, [cliente]);
-
-  // ------------------------------------------------------------------ itens
 
   const opcaoDe = (id: number | '') => opcoes.find(o => o.id === id);
 
-  // produto/serviço escolhido na consulta (ou cadastrado pelo "+ Novo" dela): entra na lista e já vem com o preço
   const escolherDaConsulta = (o: Opcao | null) => {
     setErroItem('');
     if (!o) { setNovoItem(prev => ({ ...prev, itemId: '', valorUnitario: '' })); return; }
     setOpcoes(prev => (prev.some(x => x.id === o.id) ? prev.map(x => (x.id === o.id ? o : x)) : [...prev, o]));
     setNovoItem(prev => ({ ...prev, itemId: o.id, valorUnitario: String(o.preco) }));
   };
-
-
 
   const adicionarItem = () => {
     const c = calcular(novoItem);
@@ -245,7 +235,6 @@ export default function NotaSaidaForm({ tipo }: { tipo: TipoNotaSaida }) {
     setErro('');
   };
 
-  // remover é a única ação liberada com as parcelas geradas: descarta as parcelas e destrava a nota
   const removerItem = (key: number) => {
     setItens(prev => prev.filter(i => i.key !== key));
     if (parcelasGeradas) {
@@ -254,8 +243,6 @@ export default function NotaSaidaForm({ tipo }: { tipo: TipoNotaSaida }) {
     }
   };
 
-  // ------------------------------------------------------------------ totais
-
   const calculados = itens.map(i => ({ i, c: calcular(i) }));
   const totalItens = arred(calculados.reduce((s, x) => s + x.c.bruto, 0));
   const totalDesconto = arred(calculados.reduce((s, x) => s + x.c.descontoTotal, 0));
@@ -263,14 +250,10 @@ export default function NotaSaidaForm({ tipo }: { tipo: TipoNotaSaida }) {
   const totalDespesas = ehSaida ? arred(valorDe(despesas.valorFrete) + valorDe(despesas.valorSeguro) + valorDe(despesas.outrasDespesas)) : 0;
   const totalNota = arred(totalItens - totalDesconto + totalDespesas);
 
-  // ------------------------------------------------------------------ datas
-
   const erroEmissao = !form.dataEmissao ? '' : form.dataEmissao > hoje ? 'A Data de Emissão não pode ser futura.' : '';
   const erroSaida = !ehSaida || !form.dataSaida ? ''
     : form.dataSaida > hoje ? 'A Data de Saída não pode ser futura.'
     : form.dataEmissao && form.dataSaida < form.dataEmissao ? 'A Data de Saída não pode ser anterior à Data de Emissão.' : '';
-
-  // ------------------------------------------------------------------ parcelas
 
   const problemaAntesDeGerar = (): string => {
     if (!chaveValidada) return 'Informe Modelo, Série, Número e Cliente e valide a chave.';
@@ -300,8 +283,6 @@ export default function NotaSaidaForm({ tipo }: { tipo: TipoNotaSaida }) {
       setGerandoParcelas(false);
     }
   };
-
-  // ------------------------------------------------------------------ salvar / cancelar
 
   const montarRequisicao = (): NotaSaidaRequest | null => {
     if (!cliente) { mostrarErro('Selecione o cliente.'); return null; }
@@ -333,7 +314,6 @@ export default function NotaSaidaForm({ tipo }: { tipo: TipoNotaSaida }) {
     };
   };
 
-  // Igual à Nota de Entrada: a nota é gravada PENDENTE e, se a situação escolhida for Conferida, é confirmada em seguida
   const salvar = async () => {
     const dto = montarRequisicao();
     if (!dto) return;
@@ -384,8 +364,6 @@ export default function NotaSaidaForm({ tipo }: { tipo: TipoNotaSaida }) {
     try { setContas((await api.buscar(chaveEdicao)).data.contasReceber ?? []); }
     catch (e) { setErro(mensagemDeErro(e, 'Erro ao atualizar as contas a receber.')); }
   };
-
-  // ------------------------------------------------------------------ tela
 
   if (carregando) return <div style={{ padding: 32 }}>Carregando...</div>;
 
@@ -447,7 +425,6 @@ export default function NotaSaidaForm({ tipo }: { tipo: TipoNotaSaida }) {
         )}
         {avisoParcelas && <p style={{ ...aviso, marginTop: 0 }}>{avisoParcelas}</p>}
 
-        {/* ============================== DADOS DA NOTA ============================== */}
         <SectionHeader label="Dados da Nota" />
         <div style={g12}>
           <div style={{ gridColumn: 'span 1' }}>
@@ -457,7 +434,6 @@ export default function NotaSaidaForm({ tipo }: { tipo: TipoNotaSaida }) {
           </div>
           <div style={{ gridColumn: 'span 1' }}>
             <label style={labelStyle}>Série *</label>
-            {/* série da nota fiscal: no máximo 3 dígitos */}
             <input inputMode="numeric" maxLength={3} style={inputStyle} placeholder="1" value={chave.serie} disabled={chaveBloqueada}
               onChange={e => { setChave({ ...chave, serie: e.target.value.replace(/\D/g, '').slice(0, 3) }); setErroChave(''); }} />
           </div>
@@ -519,7 +495,6 @@ export default function NotaSaidaForm({ tipo }: { tipo: TipoNotaSaida }) {
           )}
         </div>
 
-        {/* ================================ ITENS ================================= */}
         <SectionHeader label={ehSaida ? 'Produtos' : 'Serviços'} />
         {!somenteLeitura && (
           <>
@@ -606,7 +581,6 @@ export default function NotaSaidaForm({ tipo }: { tipo: TipoNotaSaida }) {
         </table>
         {itens.length === 0 && formLiberado && <p style={{ ...dica, marginBottom: 12 }}>Adicione ao menos um {nomeItem}: a nota não é salva sem itens.</p>}
 
-        {/* ========================= FRETE E TRANSPORTADORA (só saída) ========================= */}
         {ehSaida && (<>
           <SectionHeader label="Frete e Transportadora" />
           <div style={{ ...g12, marginBottom: 8 }}>
@@ -633,7 +607,6 @@ export default function NotaSaidaForm({ tipo }: { tipo: TipoNotaSaida }) {
           </div>
         </>)}
 
-        {/* ================================ FECHAMENTO =============================== */}
         <SectionHeader label="Fechamento" />
         <div style={{ display: 'grid', gridTemplateColumns: `repeat(${ehSaida ? 4 : 3}, 1fr)`, gap: 16, marginBottom: 16 }}>
           <div><label style={labelStyle}>Total {ehSaida ? 'Produtos' : 'Serviços'}</label><input style={valorFechamento} value={fmt(totalItens)} disabled /></div>
@@ -650,7 +623,6 @@ export default function NotaSaidaForm({ tipo }: { tipo: TipoNotaSaida }) {
             value={form.observacoes} onChange={e => setCampo({ observacoes: e.target.value })} disabled={!formLiberado} />
         </div>
 
-        {/* =========================== CONDIÇÃO DE PAGAMENTO ========================= */}
         <SectionHeader label={somenteLeitura ? 'Condição de Pagamento e Contas a Receber' : 'Condição de Pagamento'} />
         <div style={{ ...g12, alignItems: 'end', marginBottom: 8 }}>
           <div style={{ gridColumn: 'span 6' }}>

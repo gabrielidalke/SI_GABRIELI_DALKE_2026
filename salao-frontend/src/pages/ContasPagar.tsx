@@ -15,9 +15,6 @@ const API = 'http://localhost:8080/api';
 const g12: CSSProperties = { display: 'grid', gridTemplateColumns: 'repeat(12, 1fr)', gap: 16, marginBottom: 20 };
 const sel = { ...inputStyle, cursor: 'pointer' };
 
-// Valor fica como texto enquanto editado: guardar já como number faz o React reescrever
-// o valor a cada tecla (o "." do decimal some assim que é digitado, "150.5" vira "150" na
-// hora), e a única forma confiável de mudar o valor passa a ser a setinha.
 interface FormLocal {
   id?: number;
   descricao: string;

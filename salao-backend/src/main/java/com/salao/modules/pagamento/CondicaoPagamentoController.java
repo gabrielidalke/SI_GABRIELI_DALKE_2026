@@ -14,7 +14,6 @@ import java.util.List;
 @RequestMapping("/api/condicoes-pagamento")
 @RequiredArgsConstructor
 public class CondicaoPagamentoController {
-
     private final CondicaoPagamentoService service;
 
     @GetMapping
@@ -27,7 +26,6 @@ public class CondicaoPagamentoController {
         return service.buscarPorId(id);
     }
 
-    // Ex.: GET /api/condicoes-pagamento/1/parcelas?valor=418.00&data=2026-08-01
     @GetMapping("/{id}/parcelas")
     public List<ParcelaPreviaDTO> previaParcelas(@PathVariable Long id,
                                                  @RequestParam BigDecimal valor,

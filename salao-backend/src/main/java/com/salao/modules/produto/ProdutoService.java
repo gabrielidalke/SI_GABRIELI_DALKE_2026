@@ -17,7 +17,6 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class ProdutoService {
-
     private final ProdutoRepository repository;
     private final NcmShRepository ncmShRepository;
     private final MarcaRepository marcaRepository;
@@ -108,7 +107,6 @@ public class ProdutoService {
                 .orElseThrow(() -> new RuntimeException("Categoria não encontrada"));
     }
 
-    // O peso líquido (só o produto) não pode passar do peso bruto (produto + embalagem)
     private void validarPesos(ProdutoDTO dto) {
         if (dto.pesoBruto() != null && dto.pesoLiquido() != null && dto.pesoLiquido().compareTo(dto.pesoBruto()) > 0)
             throw new RuntimeException("Peso líquido não pode ser maior que o peso bruto.");

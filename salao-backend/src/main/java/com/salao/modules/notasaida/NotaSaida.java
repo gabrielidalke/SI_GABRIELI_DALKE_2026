@@ -10,17 +10,14 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-// Nota de Saída (venda de produtos): ao ser conferida, baixa o estoque e gera as contas a receber (tipo PRODUTO)
 @Entity
 @Table(name = "notas_saida")
 @Data
 @EqualsAndHashCode(callSuper = true)
 public class NotaSaida extends DocumentoSaida {
-
     @Column(name = "data_saida")
     private LocalDate dataSaida;
 
-    // CIF, FOB ou OUT (outros)
     @Column(name = "tipo_frete", length = 3)
     private String tipoFrete;
 

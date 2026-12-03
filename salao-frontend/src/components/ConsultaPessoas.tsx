@@ -7,9 +7,6 @@ import { clienteService, type Cliente } from '../services/clienteService';
 import { fornecedorService, type Fornecedor } from '../services/fornecedorService';
 import { funcionarioService, type Funcionario } from '../services/funcionarioService';
 
-// Consultas de pessoas (cliente, fornecedor, funcionário) no padrão "Buscar Transportadora":
-// pesquisa por nome, CPF/CNPJ, cidade, telefone...; cliente e fornecedor com "+ Novo" sem sair da tela
-
 type Id = number | '' | null | undefined;
 
 interface Props<T> {
@@ -86,7 +83,6 @@ export function ConsultaFornecedor({ value, onChange, disabled, placeholder, sem
   );
 }
 
-// Funcionário: só consulta (o cadastro tem muitos dados e fica na tela de Funcionários)
 export function ConsultaFuncionario({ value, onChange, disabled, placeholder, semLimpar }: Props<Funcionario>) {
   const { lista, incluir } = useRotulos(todosFuncionarios);
   const escolher = (f: Funcionario) => { incluir(f); onChange(f.id!, f); };

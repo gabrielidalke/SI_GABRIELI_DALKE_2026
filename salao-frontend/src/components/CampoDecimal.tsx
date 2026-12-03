@@ -1,13 +1,5 @@
 import type { InputHTMLAttributes } from 'react';
 
-// Campo de valor no padrão brasileiro. O <input type="number"> do navegador ignora a vírgula
-// ("35,90" virava 3590) e aceita negativo; este campo:
-//  - aceita vírgula ou ponto como separador decimal ("1.234,56" também: os pontos viram milhar);
-//  - não deixa digitar letra nem sinal de menos;
-//  - limita as casas decimais pelo step (0.01 = 2 casas, 0.001 = 3) e o valor máximo pelo max;
-//  - mostra com vírgula, mas entrega ao formulário o texto com ponto ("35.9"), que é o que o Number() entende.
-// O onChange recebe um objeto no formato de evento ({ target: { value } }) para trocar o <input> sem mexer nos formulários.
-
 type Base = Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange' | 'type' | 'min' | 'max' | 'step'>;
 
 interface Props extends Base {
@@ -24,7 +16,6 @@ const casasDe = (step?: number | string) => {
   return i < 0 ? 0 : s.length - i - 1;
 };
 
-// Texto digitado -> texto com ponto, ou null quando a tecla deve ser ignorada
 function normalizarDecimal(texto: string, casas = 2): string | null {
   let t = texto.replace(/\s/g, '');
   if (t === '') return '';
@@ -38,7 +29,7 @@ function normalizarDecimal(texto: string, casas = 2): string | null {
 }
 
 export default function CampoDecimal({ value, onChange, min, max, step, ...resto }: Props) {
-  void min; // valores negativos já não podem ser digitados
+  void min;
   const casas = casasDe(step);
   const texto = value == null ? '' : String(value);
 

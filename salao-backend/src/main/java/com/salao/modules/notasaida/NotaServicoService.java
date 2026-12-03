@@ -9,10 +9,8 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 
-// Nota de Serviço: serviços prestados ao cliente; ao conferir gera as contas a receber (não mexe no estoque)
 @Service
 public class NotaServicoService extends DocumentoSaidaService<NotaServico> {
-
     private final NotaServicoRepository notas;
     private final ServicoRepository servicoRepository;
 

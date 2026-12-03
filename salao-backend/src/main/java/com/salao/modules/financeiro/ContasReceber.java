@@ -20,7 +20,6 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @Builder
 public class ContasReceber {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -37,7 +36,6 @@ public class ContasReceber {
     @Column(name = "data_recebimento")
     private LocalDate dataRecebimento;
 
-    // Termos da condição de pagamento, copiados quando a conta é lançada
     @Builder.Default
     @Column(name = "percentual_desconto", nullable = false, precision = 5, scale = 2)
     private BigDecimal percentualDesconto = BigDecimal.ZERO;
@@ -50,7 +48,6 @@ public class ContasReceber {
     @Column(name = "percentual_juro", nullable = false, precision = 5, scale = 2)
     private BigDecimal percentualJuro = BigDecimal.ZERO;
 
-    // Resultado da baixa (ver CalculoBaixa)
     @Builder.Default
     @Column(name = "valor_desconto", nullable = false, precision = 10, scale = 2)
     private BigDecimal valorDesconto = BigDecimal.ZERO;
@@ -97,11 +94,9 @@ public class ContasReceber {
     @JoinColumn(name = "forma_pagamento_id")
     private FormaPagamento formaPagamento;
 
-    // PRODUTO (Nota de Saída) ou SERVICO (Nota de Serviço)
     @Column(name = "tipo_nota", length = 10)
     private String tipoNota;
 
-    // Nota de Saída / de Serviço que gerou a conta (chave Modelo + Série + Número + Cliente; nulos nas lançadas à mão)
     @Column(name = "nota_modelo", length = 3)
     private String notaModelo;
 
@@ -127,7 +122,6 @@ public class ContasReceber {
         return notaNumero != null;
     }
 
-    // contas antigas, da venda com NF de saída, também são de produto
     public String tipoDaConta() {
         return tipoNota != null ? tipoNota : notaFiscalSaida != null ? "PRODUTO" : null;
     }

@@ -3,7 +3,6 @@ import type { ReactNode } from 'react';
 import { mensagemDeErro } from '../services/notaEntradaService';
 import { th, td, inputStyle, modalOverlay, modalBox, btnCancel, btnPrimary, erroBanner } from '../styles/theme';
 
-// cadastros grandes (ex.: todas as cidades do Brasil): a tabela mostra até este tanto por vez
 const LIMITE = 200;
 
 export interface ColunaBusca<T> {
@@ -14,18 +13,17 @@ export interface ColunaBusca<T> {
 interface Props<T> {
   titulo: string;
   descricao?: string;
-  carregar: () => Promise<T[]>; // precisa ser estável (função fora do componente)
+  carregar: () => Promise<T[]>;
   colunas: ColunaBusca<T>[];
   chave: (item: T) => string | number;
-  texto: (item: T) => string; // o que a caixa "Pesquisar" procura
+  texto: (item: T) => string;
   vazio?: string;
   onSelecionar: (item: T) => void;
   onClose: () => void;
-  rotuloNovo?: string;    // ex.: "+ Novo Fornecedor": cadastra sem sair da tela
+  rotuloNovo?: string;
   onNovo?: () => void;
 }
 
-// Popup de busca no mesmo estilo do "Buscar Pedido de Compra": tabela com botão Selecionar em cada linha
 export default function ModalBusca<T>({ titulo, descricao, carregar, colunas, chave, texto, vazio, onSelecionar, onClose, rotuloNovo, onNovo }: Props<T>) {
   const [itens, setItens] = useState<T[] | null>(null);
   const [erro, setErro] = useState('');

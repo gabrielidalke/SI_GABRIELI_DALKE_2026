@@ -1,14 +1,13 @@
 import { inputStyle } from '../styles/theme';
 
 interface Props {
-  valor: string; // texto já formatado ("#3 — Distribuidora ..."); vazio = nada escolhido
+  valor: string;
   placeholder?: string;
   disabled?: boolean;
   onBuscar: () => void;
-  onLimpar?: () => void; // sem isto o botão ✕ não aparece
+  onLimpar?: () => void;
 }
 
-// Campo que não é digitado: abre um popup de busca e mostra o registro escolhido
 export default function CampoBusca({ valor, placeholder = 'Clique para selecionar', disabled, onBuscar, onLimpar }: Props) {
   return (
     <div style={{ display: 'flex', gap: 6 }}>

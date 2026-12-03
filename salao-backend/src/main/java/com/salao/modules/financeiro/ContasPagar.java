@@ -19,7 +19,6 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @Builder
 public class ContasPagar {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -36,7 +35,6 @@ public class ContasPagar {
     @Column(name = "data_pagamento")
     private LocalDate dataPagamento;
 
-    // Termos da condição de pagamento, copiados quando a conta é lançada
     @Builder.Default
     @Column(name = "percentual_desconto", nullable = false, precision = 5, scale = 2)
     private BigDecimal percentualDesconto = BigDecimal.ZERO;
@@ -49,7 +47,6 @@ public class ContasPagar {
     @Column(name = "percentual_juro", nullable = false, precision = 5, scale = 2)
     private BigDecimal percentualJuro = BigDecimal.ZERO;
 
-    // Resultado da baixa (ver CalculoBaixa)
     @Builder.Default
     @Column(name = "valor_desconto", nullable = false, precision = 12, scale = 2)
     private BigDecimal valorDesconto = BigDecimal.ZERO;
@@ -72,7 +69,6 @@ public class ContasPagar {
     @Builder.Default
     private Boolean ativo = true;
 
-    // Conta gerada pela confirmação de uma Nota de Entrada (as quatro colunas da chave vêm juntas)
     public boolean veioDeNota() {
         return notaNumero != null;
     }
@@ -93,12 +89,10 @@ public class ContasPagar {
     @JoinColumn(name = "parcela_id")
     private Parcela parcela;
 
-    // Forma com que a conta será paga (na conta da nota vem da forma escolhida na nota)
     @ManyToOne
     @JoinColumn(name = "forma_pagamento_id")
     private FormaPagamento formaPagamento;
 
-    // Nota de Entrada que originou a conta (chave composta; nulos quando a conta foi lançada manualmente)
     @Column(name = "nota_numero")
     private Integer notaNumero;
 
@@ -111,8 +105,6 @@ public class ContasPagar {
     @Column(name = "nota_fornecedor_id")
     private Long notaFornecedorId;
 
-    // Conta a Pagar Avulsa: documento do fornecedor sem nota de entrada (Modelo + Série + Número + Fornecedor),
-    // uma conta por parcela; nulos nas contas de nota e nas lançadas uma a uma
     @Column(name = "avulsa_modelo", length = 3)
     private String avulsaModelo;
 

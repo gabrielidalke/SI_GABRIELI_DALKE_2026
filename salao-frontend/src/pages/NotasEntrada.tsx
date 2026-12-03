@@ -70,7 +70,6 @@ export default function NotasEntrada() {
                     </span>
                   </td>
                   <td style={td}>
-                    {/* Nota de entrada não é editada nem excluída pela lista: só cancelada (com motivo) */}
                     {n.situacao !== 'CANCELADA' && (
                       <button style={aBtn('#F8D7DA', '#721C24')} onClick={() => navigate(caminhoCancelarNota(n))}>Cancelar</button>
                     )}

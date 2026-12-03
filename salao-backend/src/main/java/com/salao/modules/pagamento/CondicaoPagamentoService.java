@@ -10,7 +10,6 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class CondicaoPagamentoService {
-
     private final CondicaoPagamentoRepository repository;
     private final FormaPagamentoRepository formaPagamentoRepository;
 
@@ -22,7 +21,6 @@ public class CondicaoPagamentoService {
         return CondicaoPagamentoResponseDTO.from(buscarEntidade(id));
     }
 
-    // Prévia "Gerar Parcelas": mesmo cálculo usado ao gerar as Contas a Pagar; não grava nada
     @Transactional(readOnly = true)
     public List<ParcelaPreviaDTO> previaParcelas(Long id, BigDecimal valor, java.time.LocalDate dataBase) {
         if (valor == null || valor.signum() <= 0)
@@ -97,7 +95,6 @@ public class CondicaoPagamentoService {
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
         if (soma.compareTo(BigDecimal.valueOf(100)) != 0)
             throw new RuntimeException("A soma dos percentuais das parcelas deve ser exatamente 100% (atual: " + soma + "%).");
-        // na ordem das parcelas, cada vencimento tem que ser depois do anterior (30, 60, 90...)
         for (int i = 1; i < parcelas.size(); i++) {
             Integer anterior = parcelas.get(i - 1).diasVencimento();
             Integer atual = parcelas.get(i).diasVencimento();

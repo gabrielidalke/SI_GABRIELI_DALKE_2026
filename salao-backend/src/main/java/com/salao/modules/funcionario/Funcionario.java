@@ -1,6 +1,5 @@
 package com.salao.modules.funcionario;
 
-
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -24,7 +23,6 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @Builder
 public class Funcionario {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -44,7 +42,6 @@ public class Funcionario {
     @NotBlank
     private String telefone;
 
-    // FISICA (CPF + RG) ou JURIDICA (CNPJ + Inscrição Estadual — ex.: profissional MEI)
     @Builder.Default
     @Column(name = "tipo_pessoa", nullable = false, length = 8)
     private String tipoPessoa = "FISICA";

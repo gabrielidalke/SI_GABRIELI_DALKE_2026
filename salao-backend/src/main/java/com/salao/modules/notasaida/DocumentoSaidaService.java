@@ -20,13 +20,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 
-/**
- * Regras comuns da Nota de Saída e da Nota de Serviço (iguais às do projeto de referência):
- * a nota nasce PENDENTE; ao ser conferida gera as contas a receber pelas parcelas da condição de pagamento
- * (e a de saída baixa o estoque); só pode ser cancelada com motivo, e não se alguma conta já foi recebida.
- */
 public abstract class DocumentoSaidaService<T extends DocumentoSaida> {
-
     private static final LocalDate DATA_MINIMA = LocalDate.of(2000, 1, 1);
 
     protected final JpaRepository<T, DocumentoSaidaId> repository;
@@ -45,19 +39,15 @@ public abstract class DocumentoSaidaService<T extends DocumentoSaida> {
         this.logService = logService;
     }
 
-    // ------------------------------------------------------------------ o que muda entre saída e serviço
-
-    protected abstract String tipo();                 // PRODUTO / SERVICO (tipo da conta a receber)
-    protected abstract String nomeNota();             // "Nota de Saída" / "Nota de Serviço"
-    protected abstract String entidadeLog();          // "Notas de Saída" / "Notas de Serviço"
-    protected abstract String nomeItens();            // "produtos" / "serviços"
+    protected abstract String tipo();
+    protected abstract String nomeNota();
+    protected abstract String entidadeLog();
+    protected abstract String nomeItens();
     protected abstract T nova();
     protected abstract List<T> todas();
 
-    // nome do produto/serviço; barra item inexistente ou inativo
     protected abstract String descricaoDoItem(Long itemId);
 
-    // frete, seguro, transportadora, data de saída... (só a de saída tem)
     protected void preencherExtras(T nota, DocumentoSaidaRequestDTO dto) {}
 
     protected BigDecimal despesas(T nota) { return BigDecimal.ZERO; }
@@ -65,8 +55,6 @@ public abstract class DocumentoSaidaService<T extends DocumentoSaida> {
     protected void aoConfirmar(T nota) {}
 
     protected void aoCancelarConferida(T nota) {}
-
-    // ------------------------------------------------------------------ consultas
 
     public List<DocumentoSaidaResumoDTO> listar() {
         return todas().stream().map(DocumentoSaidaResumoDTO::from).toList();
@@ -79,8 +67,6 @@ public abstract class DocumentoSaidaService<T extends DocumentoSaida> {
     public boolean existe(DocumentoSaidaId id) {
         return repository.existsById(normalizar(id));
     }
-
-    // ------------------------------------------------------------------ cadastro (sempre PENDENTE)
 
     @Transactional
     public DocumentoSaidaResponseDTO criar(DocumentoSaidaRequestDTO dto) {
@@ -111,8 +97,6 @@ public abstract class DocumentoSaidaService<T extends DocumentoSaida> {
         return responder(nota);
     }
 
-    // ------------------------------------------------------------------ conferência
-
     @Transactional
     public DocumentoSaidaResponseDTO confirmar(DocumentoSaidaId chave) {
         T nota = buscarEntidade(chave);
@@ -130,8 +114,6 @@ public abstract class DocumentoSaidaService<T extends DocumentoSaida> {
         logService.registrar(entidadeLog(), "CONFIRMOU", "Conferiu " + nomeNota() + " " + descricao(nota));
         return responder(nota);
     }
-
-    // ------------------------------------------------------------------ cancelamento
 
     @Transactional
     public DocumentoSaidaResponseDTO cancelar(DocumentoSaidaId chave, String motivo) {
@@ -157,8 +139,6 @@ public abstract class DocumentoSaidaService<T extends DocumentoSaida> {
         logService.registrar(entidadeLog(), "CANCELOU", "Cancelou " + nomeNota() + " " + descricao(nota) + ". Motivo: " + motivo.trim());
         return responder(nota);
     }
-
-    // ------------------------------------------------------------------ auxiliares
 
     private void preencher(T nota, DocumentoSaidaRequestDTO dto) {
         if (dto.dataEmissao().isAfter(LocalDate.now()))
@@ -247,7 +227,6 @@ public abstract class DocumentoSaidaService<T extends DocumentoSaida> {
         return cliente;
     }
 
-    // "001" e "1" são a mesma série / número
     private static DocumentoSaidaId normalizar(DocumentoSaidaId id) {
         return new DocumentoSaidaId(semZeros(id.getModelo()), semZeros(id.getSerie()), semZeros(id.getNumero()), id.getClienteId());
     }

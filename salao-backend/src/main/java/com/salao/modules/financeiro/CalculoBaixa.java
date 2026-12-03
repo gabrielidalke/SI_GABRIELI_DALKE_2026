@@ -5,11 +5,6 @@ import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 
-/**
- * Valor final da baixa de uma conta (pagamento ou recebimento).
- * Até o vencimento: ganha o desconto da condição (no "À Vista" o vencimento é o próprio dia).
- * Depois do vencimento: perde o desconto e paga multa (uma vez) + juro ao mês proporcional aos dias de atraso.
- */
 public record CalculoBaixa(
         LocalDate dataBaixa,
         LocalDate dataVencimento,

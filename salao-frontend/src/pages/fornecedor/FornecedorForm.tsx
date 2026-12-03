@@ -60,8 +60,8 @@ const EMPTY: FornecedorRequest = {
 };
 
 interface Props {
-  embutido?: boolean;                     // aberto dentro de outra tela (ex.: Nota de Entrada)
-  onSalvo?: (f: Fornecedor) => void;     // devolve o fornecedor criado para já ficar selecionado
+  embutido?: boolean;
+  onSalvo?: (f: Fornecedor) => void;
   onCancelar?: () => void;
 }
 
@@ -69,12 +69,11 @@ export default function FornecedorForm({ embutido = false, onSalvo, onCancelar }
   const { id: idRota } = useParams();
   const id = embutido ? undefined : idRota;
   const navigate = useNavigate();
-  const { sair, monitorar } = useAlteracoesPendentes(); // "Descartar alterações?" ao sair com algo alterado
+  const { sair, monitorar } = useAlteracoesPendentes();
   const [form, setForm] = useState<FornecedorRequest>(EMPTY);
   const [erro, setErro] = useState('');
   const topoRef = useRef<HTMLDivElement>(null);
 
-  // O formulário é longo: rola até o topo para a mensagem não ficar escondida
   const mostrarErro = (msg: string) => {
     setErro(msg);
     topoRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -112,8 +111,6 @@ export default function FornecedorForm({ embutido = false, onSalvo, onCancelar }
     }
   }, [id]);
 
-  // Limpa o erro ao editar qualquer campo, para uma mensagem de uma tentativa
-  // anterior não continuar na tela como se ainda valesse para o valor atual
   const set = (changes: Partial<FornecedorRequest>) => {
     setForm(prev => ({ ...prev, ...changes }));
     setErro('');
@@ -140,7 +137,6 @@ export default function FornecedorForm({ embutido = false, onSalvo, onCancelar }
 
   return (
     <div {...monitorar} ref={topoRef} style={{ padding: 32, width: '100%', maxWidth: '100%', boxSizing: 'border-box' }}>
-      {/* Cabeçalho */}
       <div style={{ marginBottom: 32 }}>
         <h2 style={pageTitle}>{id ? 'Editar' : 'Novo'} Fornecedor</h2>
         <p style={pageSubtitle}>Preencha os dados do fornecedor abaixo</p>
@@ -153,7 +149,6 @@ export default function FornecedorForm({ embutido = false, onSalvo, onCancelar }
           </p>
         )}
 
-        {/* ─── Dados Principais ─── */}
         <SectionHeader label="Dados Principais" />
         <div style={g12}>
           <div style={{ gridColumn: 'span 3' }}>
@@ -183,7 +178,6 @@ export default function FornecedorForm({ embutido = false, onSalvo, onCancelar }
           </div>
         </div>
 
-        {/* ─── Dados da Empresa / Pessoa ─── */}
         <SectionHeader label={juridica ? 'Dados da Empresa' : 'Dados da Pessoa'} />
         <div style={g12}>
           <div style={{ gridColumn: 'span 6' }}>
@@ -206,7 +200,6 @@ export default function FornecedorForm({ embutido = false, onSalvo, onCancelar }
           </div>
         </div>
 
-        {/* ─── Documentos ─── */}
         <SectionHeader label="Documentos" />
         <div style={g12}>
           <div style={{ gridColumn: 'span 4' }}>
@@ -250,7 +243,6 @@ export default function FornecedorForm({ embutido = false, onSalvo, onCancelar }
           )}
         </div>
 
-        {/* ─── Endereço ─── */}
         <SectionHeader label="Endereço" />
         <div style={g12}>
           <div style={{ gridColumn: 'span 6' }}>
@@ -307,7 +299,6 @@ export default function FornecedorForm({ embutido = false, onSalvo, onCancelar }
           </div>
         </div>
 
-        {/* ─── Contato ─── */}
         <SectionHeader label="Contato" />
         <div style={g12}>
           <div style={{ gridColumn: 'span 4' }}>
@@ -357,7 +348,6 @@ export default function FornecedorForm({ embutido = false, onSalvo, onCancelar }
           </div>
         </div>
 
-        {/* ─── Financeiro ─── */}
         <SectionHeader label="Financeiro" />
         <div style={g12}>
           <div style={{ gridColumn: 'span 6' }}>
@@ -366,7 +356,6 @@ export default function FornecedorForm({ embutido = false, onSalvo, onCancelar }
           </div>
         </div>
 
-        {/* ─── Observações ─── */}
         <SectionHeader label="Observações" />
         <div style={{ marginBottom: 32 }}>
           <textarea

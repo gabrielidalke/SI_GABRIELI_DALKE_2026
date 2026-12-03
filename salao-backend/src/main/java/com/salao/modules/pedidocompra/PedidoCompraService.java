@@ -28,7 +28,6 @@ import java.util.Map;
 @Service
 @RequiredArgsConstructor
 public class PedidoCompraService {
-
     private static final DateTimeFormatter DATA_BR = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     private final PedidoCompraRepository repository;
@@ -39,8 +38,6 @@ public class PedidoCompraService {
     private final ClassificacaoContaRepository classificacaoContaRepository;
     private final CondicaoPagamentoRepository condicaoPagamentoRepository;
     private final LogSistemaService logService;
-
-    // --- consultas ---
 
     @Transactional(readOnly = true)
     public List<PedidoCompraResponseDTO> listar(List<String> situacoes, Long fornecedorId) {
@@ -60,8 +57,6 @@ public class PedidoCompraService {
     public boolean existe(PedidoCompraId id) {
         return repository.existsById(id);
     }
-
-    // --- CRUD ---
 
     @Transactional
     public PedidoCompraResponseDTO criar(PedidoCompraRequestDTO dto) {
@@ -101,7 +96,6 @@ public class PedidoCompraService {
         if (antigos.stream().anyMatch(i -> i.getQuantidadeRecebida().signum() > 0))
             throw new RuntimeException("Pedido de compra já possui itens recebidos e não pode ser alterado.");
         validarData(dto.dataPedido());
-        // o pedido vem antes da nota: não pode passar a ter data depois da emissão de uma nota já vinculada
         LocalDate primeiraEmissao = notaEntradaRepository.menorEmissaoPorPedido(
                 id.getNumero(), id.getSerie(), id.getModelo(), id.getFornecedorId());
         if (primeiraEmissao != null && dto.dataPedido().isAfter(primeiraEmissao))
@@ -153,16 +147,12 @@ public class PedidoCompraService {
         logService.registrar("Pedidos de Compra", "EXCLUIU", "Excluiu Pedido de Compra " + descricao(id));
     }
 
-    // --- usado pela Nota de Entrada (mesma transação de quem chama) ---
-
-    // O fornecedor faz parte da chave do pedido, então "mesmo fornecedor da nota" é garantido pela busca
     @Transactional
     public PedidoCompra exigirPedido(PedidoCompraId id) {
         return repository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Pedido de Compra " + descricao(id) + " não encontrado para este fornecedor."));
     }
 
-    // quantidadeRecebida = quantidadeRecebida + quantidade da nota; depois recalcula a situação do pedido
     @Transactional
     public void aplicarRecebimento(PedidoCompraId id, Map<Long, BigDecimal> quantidadesPorProduto) {
         for (var entrada : quantidadesPorProduto.entrySet()) {
@@ -176,7 +166,6 @@ public class PedidoCompraService {
         recalcularSituacao(id);
     }
 
-    // quantidadeRecebida = GREATEST(quantidadeRecebida - quantidade, 0); depois recalcula a situação
     @Transactional
     public void reverterRecebimento(PedidoCompraId id, Map<Long, BigDecimal> quantidadesPorProduto) {
         for (var entrada : quantidadesPorProduto.entrySet()) {
@@ -189,7 +178,6 @@ public class PedidoCompraService {
         recalcularSituacao(id);
     }
 
-    // CONCLUIDA: todos os itens completos | PARCIAL: algum item recebido | ABERTA: nada recebido
     @Transactional
     public void recalcularSituacao(PedidoCompraId id) {
         var pedido = buscarEntidade(id);
@@ -203,8 +191,6 @@ public class PedidoCompraService {
         repository.save(pedido);
     }
 
-    // --- auxiliares ---
-
     private List<PedidoCompraItem> montarItens(PedidoCompraId id, List<PedidoCompraItemRequestDTO> itensDto) {
         var vistos = new HashSet<Long>();
         List<PedidoCompraItem> itens = new ArrayList<>();
@@ -214,7 +200,6 @@ public class PedidoCompraService {
                 throw new RuntimeException("O produto " + produto.getNome() + " aparece mais de uma vez no pedido.");
             BigDecimal quantidade = dto.quantidade().setScale(3, RoundingMode.HALF_UP);
             BigDecimal valorUnitario = dto.valorUnitario().setScale(2, RoundingMode.HALF_UP);
-            // Mesma regra da nota: o desconto sai do valor unitário
             var desconto = DescontoItem.calcular(produto.getNome(), quantidade, valorUnitario,
                     dto.descontoPercentual(), dto.descontoUnitario());
 

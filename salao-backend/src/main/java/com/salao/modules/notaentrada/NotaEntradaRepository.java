@@ -11,10 +11,8 @@ import java.util.List;
 import java.util.Optional;
 
 public interface NotaEntradaRepository extends JpaRepository<NotaEntrada, NotaEntradaId> {
-
     List<NotaEntrada> findAllByOrderByDataEmissaoDesc();
 
-    // SELECT ... FOR UPDATE: trava a nota enquanto ela é editada, confirmada ou excluída
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select n from NotaEntrada n where n.id = :id")
     Optional<NotaEntrada> buscarParaAtualizar(@Param("id") NotaEntradaId id);
@@ -27,7 +25,6 @@ public interface NotaEntradaRepository extends JpaRepository<NotaEntrada, NotaEn
     boolean existePorPedido(@Param("numero") Integer numero, @Param("serie") Integer serie,
                             @Param("modelo") Integer modelo, @Param("fornecedorId") Long fornecedorId);
 
-    // Emissão mais antiga entre as notas ligadas ao pedido (null se não houver nenhuma)
     @Query("""
             select min(n.dataEmissao) from NotaEntrada n
             where n.pedidoNumero = :numero and n.pedidoSerie = :serie

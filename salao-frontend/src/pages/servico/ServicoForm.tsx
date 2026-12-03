@@ -6,9 +6,6 @@ import { inputStyle, labelStyle, card, btnPrimary, btnCancel, pageTitle, pageSub
 import { useAlteracoesPendentes } from '../../utils/alteracoesPendentes';
 import CampoDecimal from '../../components/CampoDecimal';
 
-// Duração e preço ficam como texto enquanto o campo é editado: guardar já como number
-// faz o React reescrever o valor a cada tecla (o "." do decimal some assim que é digitado,
-// "80." vira "80" na hora), e a única forma confiável de mudar o valor passa a ser a setinha.
 interface FormState {
   nome: string;
   descricao: string;
@@ -20,8 +17,8 @@ interface FormState {
 const EMPTY: FormState = { nome: '', descricao: '', duracaoMin: '', preco: '', ativo: true };
 
 interface Props {
-  embutido?: boolean;                  // aberto dentro de outra tela (ex.: Nota de Serviço)
-  onSalvo?: (s: Servico) => void;      // devolve o serviço criado para já ficar selecionado
+  embutido?: boolean;
+  onSalvo?: (s: Servico) => void;
   onCancelar?: () => void;
 }
 
@@ -29,12 +26,10 @@ export default function ServicoForm({ embutido = false, onSalvo, onCancelar }: P
   const { id: idRota } = useParams();
   const id = embutido ? undefined : idRota;
   const navigate = useNavigate();
-  const { sair, monitorar } = useAlteracoesPendentes(); // "Descartar alterações?" ao sair com algo alterado
+  const { sair, monitorar } = useAlteracoesPendentes();
   const [form, setForm] = useState<FormState>(EMPTY);
   const [erro, setErro] = useState('');
 
-  // Limpa o erro ao editar qualquer campo, para uma mensagem de uma tentativa
-  // anterior não continuar na tela como se ainda valesse para o valor atual
   const set = (changes: Partial<FormState>) => {
     setForm(prev => ({ ...prev, ...changes }));
     setErro('');

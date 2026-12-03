@@ -12,7 +12,6 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class TransportadoraService {
-
     private final TransportadoraRepository repository;
     private final CidadeRepository cidadeRepository;
     private final NotaEntradaRepository notaEntradaRepository;
@@ -58,7 +57,6 @@ public class TransportadoraService {
         t.setNome(dto.nome().trim());
         t.setNomeFantasia(vazioParaNulo(dto.nomeFantasia()));
         t.setCpfCnpj(documento);
-        // RG para pessoa física; inscrições (estadual e do substituto tributário) para jurídica
         t.setRg(TipoPessoa.soSeFisica(tipo, dto.rg()));
         t.setInscricaoEstadual(TipoPessoa.soSeJuridica(tipo, dto.inscricaoEstadual()));
         t.setInscEstSubstTrib(TipoPessoa.soSeJuridica(tipo, dto.inscEstSubstTrib()));

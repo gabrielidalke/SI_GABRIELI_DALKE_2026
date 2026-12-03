@@ -31,7 +31,6 @@ public record NotaEntradaResponseDTO(
         LocalDateTime canceladoEm,
         PedidoInfo pedido,
         List<ItemInfo> itens,
-        // Contas a pagar geradas na confirmação (vazio enquanto a nota está PENDENTE)
         List<ContasPagarResponseDTO> contasPagar,
         LocalDateTime criadoEm
 ) {
@@ -46,7 +45,7 @@ public record NotaEntradaResponseDTO(
             Long classificacaoContaId, String classificacaoNome,
             BigDecimal quantidade, BigDecimal valorUnitario, BigDecimal valorTotal,
             BigDecimal descontoPercentual, BigDecimal descontoValor,
-            BigDecimal descontoUnitario, BigDecimal valorUnitarioLiquido, // o desconto sai do valor unitário
+            BigDecimal descontoUnitario, BigDecimal valorUnitarioLiquido,
             BigDecimal rateioFrete, BigDecimal rateioSeguro, BigDecimal rateioOutras,
             BigDecimal custoFinal
     ) {}

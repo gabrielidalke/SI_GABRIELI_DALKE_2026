@@ -6,21 +6,11 @@ import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
 
-/**
- * Divide um valor total nas parcelas de uma condição de pagamento. É a ÚNICA fonte desse cálculo:
- * a prévia "Gerar Parcelas" da tela e a geração das Contas a Pagar na confirmação da nota usam este mesmo código,
- * então o que a pessoa vê é exatamente o que será lançado.
- *
- * Regras: valor da parcela = total x percentual / 100 (2 casas); a última parcela absorve o arredondamento;
- * vencimento = data base + dias da parcela. Sem condição (ou sem parcelas): uma única parcela, na data base.
- */
 public final class GeradorParcelas {
-
     private static final BigDecimal CEM = BigDecimal.valueOf(100);
 
     private GeradorParcelas() {}
 
-    // "parcela" é nula quando não há condição de pagamento (parcela única na data base)
     public record ParcelaCalculada(int numero, int total, Parcela parcela, int diasVencimento,
                                    BigDecimal percentual, LocalDate dataVencimento, BigDecimal valor) {}
 

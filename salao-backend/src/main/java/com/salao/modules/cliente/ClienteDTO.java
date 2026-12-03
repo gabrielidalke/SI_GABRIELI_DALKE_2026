@@ -14,7 +14,7 @@ import java.time.LocalDate;
 
 public record ClienteDTO(
         Long id,
-        String tipoPessoa, // FISICA ou JURIDICA (vazio = FISICA)
+        String tipoPessoa,
         @NotBlank(message = "Nome do cliente é obrigatório") @Size(min = 3, max = 50, message = "Nome deve ter entre 3 e 50 caracteres") String nome,
         String apelido,
         @NotBlank(message = "E-mail é obrigatório") @Email(message = "E-mail inválido") String email,

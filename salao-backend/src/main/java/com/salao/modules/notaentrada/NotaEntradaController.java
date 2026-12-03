@@ -8,12 +8,10 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Map;
 
-// A chave da nota aparece na URL na ordem Modelo / Série / Número / Fornecedor (não existe ID artificial)
 @RestController
 @RequestMapping("/api/notas-entrada")
 @RequiredArgsConstructor
 public class NotaEntradaController {
-
     private final NotaEntradaService service;
 
     @GetMapping

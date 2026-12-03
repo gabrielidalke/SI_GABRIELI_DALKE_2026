@@ -38,7 +38,7 @@ const textoValor = (v?: number | null) => (v ? String(v) : '');
 export default function PedidoCompraForm() {
   const params = useParams();
   const navigate = useNavigate();
-  const { sair, monitorar } = useAlteracoesPendentes(); // "Descartar alterações?" ao sair com algo alterado
+  const { sair, monitorar } = useAlteracoesPendentes();
   const topoRef = useRef<HTMLDivElement>(null);
 
   const isNovo = !params.modelo;
@@ -109,8 +109,6 @@ export default function PedidoCompraForm() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params.modelo, params.serie, params.numero, params.fornecedorId]);
 
-  // ------------------------------------------------------------------ chave
-
   const validarChave = async (forn = fornecedor) => {
     setErroChave('');
     if (!inteiroPositivo(chave.modelo)) { setErroChave('Informe o Modelo (número inteiro maior que zero).'); return; }
@@ -136,16 +134,12 @@ export default function PedidoCompraForm() {
     const escolhido = { id: f.id, nome: f.fornecedor };
     setFornecedor(escolhido);
     setErroChave('');
-    // A condição de pagamento vem do fornecedor (a pessoa pode trocar depois)
     if (condicaoPagamentoId === '' || condicaoPagamentoId === condicaoDoFornecedor) {
       setCondicaoPagamentoId(f.condicaoPagamento?.id ?? '');
       setCondicaoDoFornecedor(f.condicaoPagamento?.id ?? null);
     }
-    // com Modelo/Série/Número já preenchidos, valida direto
     if (inteiroPositivo(chave.modelo) && inteiroPositivo(chave.serie) && inteiroPositivo(chave.numero)) validarChave(escolhido);
   };
-
-  // ------------------------------------------------------------------ salvar
 
   const salvar = async () => {
     if (!chaveValidada || !fornecedor) { mostrarErro('Valide a chave do pedido (Modelo, Série, Número e Fornecedor) antes de salvar.'); return; }
@@ -170,7 +164,7 @@ export default function PedidoCompraForm() {
         quantidade: Number(i.quantidade),
         valorUnitario: Number(i.valorUnitario),
         descontoPercentual: calcularItem(i).descontoPercentual,
-        descontoUnitario: calcularItem(i).descontoUnitario, // é o que vale no servidor: o desconto sai do valor unitário
+        descontoUnitario: calcularItem(i).descontoUnitario,
       })),
     };
     setSalvando(true);

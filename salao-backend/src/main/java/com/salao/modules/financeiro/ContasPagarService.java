@@ -15,7 +15,6 @@ import java.util.Objects;
 @Service
 @RequiredArgsConstructor
 public class ContasPagarService {
-
     private static final LocalDate DATA_MINIMA = LocalDate.of(2000, 1, 1);
 
     private final ContasPagarRepository repository;
@@ -138,7 +137,6 @@ public class ContasPagarService {
         return dataPagamento;
     }
 
-    // Vencimento dentro de uma janela razoável: evita ano digitado errado (0202, 2062...)
     private void validarVencimento(LocalDate vencimento) {
         if (vencimento.isBefore(DATA_MINIMA) || vencimento.isAfter(LocalDate.now().plusYears(10)))
             throw new RuntimeException("Data de vencimento inválida (deve estar entre 2000 e " + LocalDate.now().plusYears(10).getYear() + ").");
@@ -152,7 +150,6 @@ public class ContasPagarService {
         return fornecedor;
     }
 
-    // Copia os termos da condição da parcela; alterar a condição depois não mexe nas contas já lançadas
     private void aplicarCondicao(ContasPagar conta, Parcela parcela) {
         var condicao = parcela != null ? parcela.getCondicaoPagamento() : null;
         conta.setPercentualDesconto(condicao != null ? condicao.getDesconto() : BigDecimal.ZERO);
